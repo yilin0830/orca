@@ -24874,7 +24874,8 @@
         "useOwnSettings": "使用各自的设置",
         "saveError": "无法更改权限，请重试",
         "overridePrecedence": "单个智能体的权限设置可覆盖此开关",
-        "ownSettingsDescription": "关闭时使用各智能体自己的设置，单个智能体的权限设置可覆盖此开关"
+        "ownSettingsDescription": "关闭时使用各智能体自己的设置，单个智能体的权限设置可覆盖此开关",
+        "askDescription": "关闭时，智能体在运行命令或编辑文件前会先询问。Orca 无法设为先询问的智能体会使用自己的设置，单个智能体的权限设置可覆盖此开关"
       },
       "agentStep": {
         "worksInChat": "支持聊天界面",

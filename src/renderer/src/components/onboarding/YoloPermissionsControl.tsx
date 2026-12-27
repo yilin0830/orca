@@ -24,6 +24,10 @@ export function YoloPermissionsControl({
   const switchId = useId()
   const fullAccessBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.agentFullAccess)
   const overrides = useAppStoreKey('settings', (settings) => settings?.agentPermissionOverrides)
+  const usesOwnSettings = useAppStoreKey(
+    'settings',
+    (settings) => settings?.agentPermissionDefault === 'own'
+  )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
   const fullAccessAgents = PERMISSION_CHOICE_AGENTS.filter(
@@ -123,10 +127,15 @@ export function YoloPermissionsControl({
               'components.onboarding.yoloPermissions.overridePrecedence',
               'Individual agent permissions can override this switch.'
             )
-          : t(
-              'components.onboarding.yoloPermissions.ownSettingsDescription',
-              'Off uses each agent’s own settings. Individual agent permissions can override this switch.'
-            )}
+          : usesOwnSettings
+            ? t(
+                'components.onboarding.yoloPermissions.ownSettingsDescription',
+                'Off uses each agent’s own settings. Individual agent permissions can override this switch.'
+              )
+            : t(
+                'components.onboarding.yoloPermissions.askDescription',
+                'Off makes agents ask before running commands or editing files. An agent that Orca cannot set to ask uses its own settings. Individual agent permissions can override this switch.'
+              )}
       </p>
     </div>
   )
