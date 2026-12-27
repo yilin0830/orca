@@ -36446,7 +36446,10 @@
     "usage": {
       "blockedUntilReset": "已封鎖，{{window}} 限額將在 {{duration}} 後重設",
       "blockedUntilResetUnknown": "已封鎖，直到 {{window}} 限額重設",
-      "cursorModelsPool": "Cursor 模型"
+      "cursorModelsPool": "Cursor 模型",
+      "paceLasts": "依目前速度，可以用到重設",
+      "paceRunsOut": "依目前速度，約 {{time}} 用完",
+      "evenUse": "平均使用到現在應為：{{usage}}"
     }
   },
   "wslHostWindowsDriveFolder": {
