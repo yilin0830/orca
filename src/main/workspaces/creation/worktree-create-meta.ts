@@ -30,6 +30,7 @@ type RequestedMeta = Partial<
     | 'linkedTaskSourceContext'
     | 'manualOrder'
     | 'workspaceStatus'
+    | 'comparison'
   >
 >
 
@@ -137,6 +138,7 @@ function definedRequestMeta(request: RequestedMeta): RequestedMeta {
       ? { linkedTaskSourceContext: request.linkedTaskSourceContext }
       : {}),
     ...(request.manualOrder !== undefined ? { manualOrder: request.manualOrder } : {}),
-    ...(request.workspaceStatus !== undefined ? { workspaceStatus: request.workspaceStatus } : {})
+    ...(request.workspaceStatus !== undefined ? { workspaceStatus: request.workspaceStatus } : {}),
+    ...(request.comparison !== undefined ? { comparison: request.comparison } : {})
   }
 }

@@ -6,6 +6,7 @@ import type { WorkspaceSource } from '../workspace/creation/workspace-source'
 import type { TaskSourceContext } from '../work-items/task-source-context'
 import type { WorkspaceKey } from '../workspace/identity/workspace-scope'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
+import type { WorktreeComparison } from './comparison/worktree-comparison'
 import type {
   GitPushTarget,
   GitWorktreeInfo,
@@ -148,6 +149,8 @@ export type CreateWorktreeArgs = {
   crossStoreParent?: CrossStoreParentRef
   /** Agent selected in the create surface. Omitted for blank-shell creates. */
   createdWithAgent?: TuiAgent
+  /** Set when this create is one run of a comparison. */
+  comparison?: WorktreeComparison
   /** Await a first-agent-message branch/title rename for this generated branch. */
   pendingFirstAgentMessageRename?: boolean
   /** Creation-surface telemetry. Unknown surfaces emit "unknown" to expose coverage gaps; older callers may omit it and default at IPC. */
