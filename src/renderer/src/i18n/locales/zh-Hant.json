@@ -36791,5 +36791,39 @@
   "resetUndo": {
     "message": "{{setting}} 已重設為預設值",
     "undo": "復原"
+  },
+  "agents": {
+    "custom": {
+      "editTitle": "編輯代理程式",
+      "addTitle": "新增代理程式",
+      "trust": "Orca 會以你的帳號權限在這台電腦上執行這個命令。只新增你信任的代理程式。",
+      "name": "名稱",
+      "command": "命令",
+      "commandHint": "PATH 上的程式，或它的完整路徑。每個引數各放一列。",
+      "arguments": "引數",
+      "environment": "環境變數",
+      "permissions": "新聊天一開始會先詢問，Orca 會顯示代理程式要求的每一項權限。不要求權限的代理程式會直接動作，不會詢問。",
+      "programChanged": "用先前的命令或引數開始的聊天無法以新設定繼續。儲存後請開始新聊天。",
+      "cancel": "取消",
+      "save": "儲存變更",
+      "add": "新增代理程式",
+      "removeTitle": "要移除 {{name}} 嗎？",
+      "removeDescription": "會刪除它的命令和已儲存的環境變數。你仍可閱讀它的聊天，但無法繼續。",
+      "remove": "移除",
+      "editNamed": "編輯 {{name}}",
+      "edit": "編輯",
+      "removeNamed": "移除 {{name}}",
+      "enableNamed": "在新聊天中提供 {{name}}",
+      "title": "自訂代理程式",
+      "description": "與這台電腦上任何支援 Agent Client Protocol (ACP) 的代理程式聊天。",
+      "searchCustom": "自訂",
+      "searchAdd": "新增代理程式",
+      "secretsUnavailable": "這台電腦目前無法加密儲存的值，所以沒有儲存這個代理程式。請移除它的環境變數，或解鎖系統鑰匙圈。",
+      "tooMany": "請先移除一個代理程式再新增。",
+      "notFound": "這個代理程式已經移除。",
+      "saveFailed": "無法儲存這個代理程式。",
+      "chatOnly": "{{agent}} 只能在聊天中執行，而這個工作區目前無法開啟聊天。",
+      "commandMissing": "Orca 找不到這個命令。請檢查名稱，或輸入完整路徑。"
+    }
   }
 }
