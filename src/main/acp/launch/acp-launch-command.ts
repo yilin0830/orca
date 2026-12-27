@@ -11,7 +11,12 @@ import {
   type StructuredAgentCommand,
   type StructuredAgentCommandSettings
 } from '../../native-chat/agent-launch/structured-agent-command-resolution'
-import { isAgentSessionPreSpawnError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
+import {
+  AgentSessionPreSpawnError,
+  isAgentSessionPreSpawnError
+} from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
+import { hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { thisAppOrcaCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
 import {
   copyBesidePinnedMembersAsync,
   resolveInstalledRuntimeReleaseAsync
@@ -51,6 +56,15 @@ const acpSearchPath = (
     .filter((entry): entry is string => Boolean(entry))
     .join(delimiter)
 
+function requireOrcaCli(dataDirectory: string | null): string {
+  const launcher =
+    dataDirectory && hasAppEnvironment() ? thisAppOrcaCliLauncher(dataDirectory) : null
+  if (!launcher) {
+    throw new AgentSessionPreSpawnError('this Orca has no CLI to run the chat server')
+  }
+  return launcher
+}
+
 /** Prefer explicit commands, then managed releases, then complete pinned copies on PATH; the stock name passes over a namesake. */
 export async function resolveAcpLaunchCommand(
   spec: AcpLaunchSpec,
@@ -63,6 +77,9 @@ export async function resolveAcpLaunchCommand(
     operation?: { signal?: AbortSignal }
   }
 ): Promise<StructuredAgentCommand & { version?: string }> {
+  if (spec.orcaCliServer) {
+    return { command: requireOrcaCli(options.dataDirectory), prefixArgs: [] }
+  }
   const homePath = env.HOME ?? env.USERPROFILE ?? options.homePath ?? homedir()
   const pathEnv = acpSearchPath(spec, env, homePath)
   const settings = spec.ignoreAgentCommandSetting ? {} : (options.commandSettings ?? {})

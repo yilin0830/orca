@@ -9,6 +9,10 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isStructuredAgentId } from '../lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { openEnum } from '../../validation/zod-salvage'
+import {
+  isAgentSessionHostStatusPresentation,
+  type AgentSessionHostStatusPresentation
+} from '../view/agent-session-host-status-rows'
 import { managedRuntimeRetired } from '../../agent-launch/installation/managed-runtime-install'
 
 export const AGENT_SESSION_AVAILABILITY_METHOD = 'agentSession.subscribeAvailability'
@@ -24,7 +28,11 @@ export type AgentSessionAgentAvailability = (
   | { agent: string; state: 'available' }
   | { agent: string; state: 'refused'; reason?: string }
   | { agent: string; state: 'unknown' }
-) & { chatProgram?: AgentSessionChatProgram }
+) & {
+  chatProgram?: AgentSessionChatProgram
+  /** The warning a new chat would open with, for a reader to see before sending anything. */
+  startNotice?: AgentSessionHostStatusPresentation
+}
 
 export type AgentSessionAvailabilityFrame = {
   type: 'availability'
@@ -41,7 +49,8 @@ const rowSchema = lazyZodSchema(() =>
     reason: z.string().max(64).optional(),
     chatProgram: openEnum(['available', 'installable', 'missing', 'unknown'] as const, 'unknown')
       .optional()
-      .catch(undefined)
+      .catch(undefined),
+    startNotice: z.string().max(64).optional().catch(undefined)
   })
 )
 
@@ -61,7 +70,8 @@ export function decodeAgentSessionAvailabilityFrame(
     if (!parsed.success || byAgent.has(parsed.data.agent)) {
       continue
     }
-    const { agent, state, reason, chatProgram } = parsed.data
+    const { agent, state, reason, chatProgram, startNotice } = parsed.data
+    const notice = isAgentSessionHostStatusPresentation(startNotice) ? { startNotice } : {}
     const program = !chatProgram
       ? {}
       : {
@@ -71,8 +81,8 @@ export function decodeAgentSessionAvailabilityFrame(
     byAgent.set(
       agent,
       state === 'refused'
-        ? { agent, state, ...(reason ? { reason } : {}), ...program }
-        : { agent, state, ...program }
+        ? { agent, state, ...(reason ? { reason } : {}), ...program, ...notice }
+        : { agent, state, ...program, ...notice }
     )
   }
   return byAgent

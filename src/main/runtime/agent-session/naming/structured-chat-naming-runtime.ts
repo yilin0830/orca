@@ -14,6 +14,7 @@ import {
   renderConversationNamePrompt,
   sanitizeGeneratedConversationName
 } from '../../../../shared/source-control/ai/generation/conversation-name-generation'
+import { chatMessagesStayWithAgent } from '#shared/agent-session/capabilities/private-chat-agents'
 import { chatAgentNamingPath } from '../../../../shared/source-control/ai/generation/chat-agent-naming-path'
 import { chatNamingAgentTarget } from './structured-chat-naming-agent-launch'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
@@ -102,7 +103,7 @@ export function structuredChatNamingDeps(
     },
     generate: async (record, firstPrompt, shouldExecute) => {
       // Unsupported execution contexts keep the seed regardless of native naming settings.
-      if (record.location.wslDistro !== null) {
+      if (record.location.wslDistro !== null || chatMessagesStayWithAgent(record.provider)) {
         return null
       }
       const workspace = await runtime.resolveWorkspace(record.location.workspaceId)

@@ -1,3 +1,4 @@
+import { chatMessagesStayWithAgent } from '#shared/agent-session/capabilities/private-chat-agents'
 import type { AgentSessionStatusSummary } from '../../../shared/agent-session/agent-session-wire'
 import {
   maybeAutoRenameBranchOnFirstWork,
@@ -9,7 +10,7 @@ export function maybeAutoRenameWorkspaceOnFirstStructuredTurn(
   options: { replay: boolean },
   deps: FirstWorkBranchRenameDeps
 ): Promise<void> | undefined {
-  if (summary.status !== 'working') {
+  if (summary.status !== 'working' || chatMessagesStayWithAgent(summary.agent)) {
     return
   }
   return maybeAutoRenameBranchOnFirstWork(

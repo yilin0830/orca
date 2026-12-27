@@ -1,4 +1,5 @@
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentSessionHostStatusPresentation } from '#shared/agent-session/view/agent-session-host-status-rows'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { StructuredChatWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import type { AgentCliMinimumVersionPolicy } from '../../../agent-launch/preflight/agent-cli-minimum-version'
@@ -124,6 +125,8 @@ export type StructuredAgentChatProgram = {
   ) => Promise<boolean>
   /** Whether no release Orca can install runs here, so chats start only on `hostAlternative`. */
   onlyHostAlternative?: () => boolean
+  /** The warning a chat started from `env` opens with. */
+  startNotice?: (env: Record<string, string>) => AgentSessionHostStatusPresentation | null
 }
 
 export type StructuredAgentRuntimeMetadata = StructuredAgentCliConversations & {

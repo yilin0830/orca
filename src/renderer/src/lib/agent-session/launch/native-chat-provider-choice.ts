@@ -8,6 +8,7 @@ import {
 } from '../../../../../shared/native-chat/settings/native-chat-providers'
 import { nativeChatPreferenceFor } from '../../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import { isChatOnlyAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { chatProviderAgents } from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
 import { useAppStore } from '../../../store/index'
@@ -112,6 +113,7 @@ export function buildAgentOpensAs({
   includeDisabled?: boolean
 }): AgentOpensAs | undefined {
   const offered =
+    !isChatOnlyAgent(agent) &&
     chatProviderAgents(LOCAL_EXECUTION_HOST_ID, undefined).includes(agent) &&
     (includeDisabled || isTuiAgentEnabled(agent, settings.disabledTuiAgents))
   if (!offered) {

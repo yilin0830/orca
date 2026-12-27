@@ -338,7 +338,7 @@ export function NativeChatComposerField({
                         : (placeholderHint ??
                           suggestion ??
                           idleHint ??
-                          nativeChatComposerPlaceholder(hasPty, canSend, afterStop, t))
+                          nativeChatComposerPlaceholder(hasPty, canSend, afterStop, t, agent))
                 }
                 // Let layout handle wrapping and touch targets without JS measurement: docked chat caps the composer at 50% of the pane (8–20 lines, subtracting calc(var(--spacing)*25) for ~98px chrome, and yielding under 60cqh minus chrome/attachment height on short panes so NativeChatDock stays at level 0); launch prompt caps at 10 lines; queued edit at 8 lines.
                 // An empty launch prompt also grows to fit a wrapping placeholder: a paragraph-wide float that keeps its height, with a zero-width margin box so the caret line stays put.

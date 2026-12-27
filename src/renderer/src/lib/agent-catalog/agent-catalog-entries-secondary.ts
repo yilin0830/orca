@@ -160,6 +160,12 @@ export function secondaryAgentCatalogEntries(): AgentCatalogEntry[] {
       cmd: 'reasonix',
       searchAliases: ['deepseek'],
       homepageUrl: 'https://github.com/esengine/DeepSeek-Reasonix'
+    },
+    {
+      id: 'ollama',
+      label: translate('auto.lib.agent.catalog.ollama_label', 'Ollama'),
+      cmd: 'ollama',
+      homepageUrl: 'https://ollama.com'
     }
   ]
 }

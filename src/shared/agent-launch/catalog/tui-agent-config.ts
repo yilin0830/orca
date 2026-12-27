@@ -349,7 +349,8 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   jcode: { detectCmd: 'jcode', launchCmd: 'jcode', expectedProcess: 'jcode', promptInjectionMode: 'stdin-after-start', suppressOscColorQueryReplies: true },
   // Bare `reasonix` opens its interactive TUI; `-p`/`run` are headless one-shots.
   // prettier-ignore
-  reasonix: { detectCmd: 'reasonix', promptInjectionMode: 'stdin-after-start' }
+  reasonix: { detectCmd: 'reasonix', promptInjectionMode: 'stdin-after-start' },
+  ollama: { detectCmd: 'ollama', promptInjectionMode: 'stdin-after-start', chatOnly: true }
 }
 
 export const TUI_AGENT_CONFIG: Record<TuiAgent, TuiAgentConfig> = Object.fromEntries(
@@ -361,6 +362,11 @@ export const TUI_AGENT_CONFIG: Record<TuiAgent, TuiAgentConfig> = Object.fromEnt
 
 export function isTuiAgent(value: unknown): value is TuiAgent {
   return typeof value === 'string' && Object.hasOwn(TUI_AGENT_CONFIG, value)
+}
+
+/** Has a chat but no terminal agent, so nothing may start or recognize one. */
+export function isChatOnlyAgent(agent: unknown): boolean {
+  return isTuiAgent(agent) && TUI_AGENT_CONFIG[agent].chatOnly === true
 }
 
 export function agentSuppressesOscColorQueryReplies(agent: unknown): boolean {

@@ -10,7 +10,9 @@ import { nativeChatScratchFolderName } from '../conversation-files/native-chat-s
 import { createOrcaDataChatFileEntries } from './chat-file-cleanup-entries'
 
 export type ChatFileCleanupRecord = Pick<AgentSessionRecord, 'sessionId' | 'provider' | 'lease'> &
-  Partial<Pick<AgentSessionRecord, 'accountHome' | 'launchedAccount' | 'location'>>
+  Partial<
+    Pick<AgentSessionRecord, 'accountHome' | 'launchedAccount' | 'location' | 'providerHandleChain'>
+  >
 
 export type ChatFileCleanupCandidate = {
   path: string

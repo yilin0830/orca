@@ -4132,7 +4132,8 @@
           "qoder_cn_label": "Qoder CLI China",
           "jcode_label": "Jcode",
           "minimax_code_label": "MiniMax Code",
-          "reasonix_label": "Reasonix"
+          "reasonix_label": "Reasonix",
+          "ollama_label": "Ollama"
         }
       },
       "remotePairingCopy": {
@@ -23634,7 +23635,8 @@
         "automaticSwitchOnwardMoved": "{{from}} oturumu kapalı. {{to}} hesabına geçildi",
         "permissionNextMessage": "{{mode}} sonraki mesajınızdan itibaren geçerli olur. Şimdi uygulamak için bu yanıtı durdurun.",
         "permissionOwnNextMessage": "{{agent}} ayarları sonraki mesajınızdan itibaren geçerli olur. Şimdi uygulamak için bu yanıtı durdurun.",
-        "codexModelRerouted": "Codex model değiştirdi: {{from}} → {{to}}."
+        "codexModelRerouted": "Codex model değiştirdi: {{from}} → {{to}}.",
+        "ollamaRemote": "OLLAMA_HOST başka bir makinedeki Ollama sunucusunu gösterdiği için bu sohbetteki mesajlar bu makineden çıkar."
       },
       "composer": {
         "planMode": "Planla",
@@ -23827,7 +23829,10 @@
         "uploadUnreadable": "{{name}} okunamıyor",
         "uploadOldHost": "{{host}} dosya alamıyor. O ana bilgisayardaki Orca'yı güncelleyin.",
         "uploadMoreNotAttached": "{{count}} dosya daha eklenemedi",
-        "searchBotChats": "Sohbetlerde ara"
+        "searchBotChats": "Sohbetlerde ara",
+        "chatOnly": "Yalnızca sohbet",
+        "chatOnlyHint": "Bu model dosya açamaz, komut çalıştıramaz ve araç kullanamaz. Yalnızca gönderdiklerinizi görür.",
+        "chatOnlyPlaceholder": "Bir şey sorun"
       },
       "tool": {
         "exitCode": "çıkış {{value0}}",

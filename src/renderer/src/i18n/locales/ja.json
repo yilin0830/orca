@@ -2999,7 +2999,8 @@
           "qoder_label": "Qoder CLI",
           "qoder_cn_label": "Qoder CLI China",
           "minimax_code_label": "MiniMax Code",
-          "reasonix_label": "Reasonix"
+          "reasonix_label": "Reasonix",
+          "ollama_label": "Ollama"
         }
       },
       "remotePairingCopy": {
@@ -22575,7 +22576,10 @@
         "uploadNotSent": "送信されませんでした: {{host}} に接続できません。",
         "uploadHostUnreachable": "{{host}} に接続できません。",
         "uploadIncomplete": "{{name}} のアップロードが完了しませんでした。{{reason}}",
-        "searchBotChats": "チャットを検索"
+        "searchBotChats": "チャットを検索",
+        "chatOnly": "チャットのみ",
+        "chatOnlyHint": "このモデルは、ファイルを開くこと、コマンドを実行すること、ツールを使うことができません。送信した内容だけが見えます。",
+        "chatOnlyPlaceholder": "何でも聞いてください"
       },
       "tool": {
         "result": "結果",
@@ -22996,7 +23000,8 @@
         "automaticSwitchOnwardMoved": "{{from}} はサインアウトしています。{{to}} に切り替えました",
         "permissionNextMessage": "{{mode}} は次のメッセージから適用されます。今すぐ適用するにはこの応答を停止してください。",
         "permissionOwnNextMessage": "{{agent}} の設定は次のメッセージから適用されます。今すぐ適用するにはこの応答を停止してください。",
-        "codexModelRerouted": "Codex がモデルを切り替えました: {{from}} → {{to}}。"
+        "codexModelRerouted": "Codex がモデルを切り替えました: {{from}} → {{to}}。",
+        "ollamaRemote": "OLLAMA_HOST が別のマシンの Ollama サーバーを指しているため、このチャットのメッセージはこのマシンの外に送信されます。"
       },
       "providerFrame": {
         "byteCount_other": "{{count}} バイト",

@@ -56,6 +56,20 @@ const HOST_LOCATION: AgentSessionExecutionLocation = {
 
 type HealthRuntime = Parameters<typeof observeStructuredAgentLaunch>[2]
 
+async function observeStartNotice(
+  { definition: { agent }, chatProgram }: StructuredAgentRuntimeMetadata,
+  runtime: HealthRuntime
+): Promise<Pick<AgentSessionAgentAvailability, 'startNotice'>> {
+  if (!chatProgram?.startNotice) {
+    return {}
+  }
+  const settings = runtime.requireStore().getSettings()
+  const startNotice = await resolveHostStructuredAgentLaunchEnvironment(agent, settings, false)
+    .then(chatProgram.startNotice)
+    .catch(() => null)
+  return startNotice ? { startNotice } : {}
+}
+
 async function observeHostAgent(
   { definition: { agent }, supportsLocation, chatProgram }: StructuredAgentRuntimeMetadata,
   runtime: HealthRuntime
@@ -252,11 +266,12 @@ export function installStructuredAgentAvailability(
           Promise.all(
             STRUCTURED_AGENT_RUNTIME_METADATA.map(
               async (agent): Promise<AgentSessionAgentAvailability> => {
-                const [host, chatProgram] = await Promise.all([
+                const [host, chatProgram, notice] = await Promise.all([
                   observeHostAgent(agent, runtime),
-                  observeChatProgram(agent, runtime)
+                  observeChatProgram(agent, runtime),
+                  observeStartNotice(agent, runtime)
                 ])
-                return { ...host, chatProgram }
+                return { ...host, chatProgram, ...notice }
               }
             )
           )

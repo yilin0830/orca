@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import './runtime/app-launch/packaged-cli-interpreter'
+import { isOllamaChatServerCommand, isStdioServerCommand } from './stdio-server-command'
 
 // The SSH bridge runs here, but ORCA_CLI_CWD carries the remote caller's directory.
 function resolveInvocationCwd(): string {
@@ -17,6 +18,11 @@ export async function main(
     await runMcpStdioBridge(argv.slice(2), cwd)
     return
   }
+  if (isOllamaChatServerCommand(argv)) {
+    const { runOllamaAcpAgent } = await import('../main/ollama/ollama-acp-agent.js')
+    await runOllamaAcpAgent(process.env, { input: process.stdin, output: process.stdout })
+    return
+  }
   const { runCliMain } = await import('./cli-main.js')
   await runCliMain(argv, cwd, configureExecutable)
 }
@@ -24,7 +30,7 @@ export async function main(
 if (require.main === module) {
   const argv = process.argv.slice(2)
   const cwd = resolveInvocationCwd()
-  if (argv[0] === 'mcp' && argv[1] === 'stdio-bridge') {
+  if (isStdioServerCommand(argv)) {
     void main(argv, cwd)
   } else {
     void import('./cli-main.js').then(({ runCliExecutable }) => runCliExecutable(argv, cwd))

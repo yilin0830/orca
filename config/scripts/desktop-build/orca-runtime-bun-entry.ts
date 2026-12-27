@@ -1,4 +1,5 @@
 import process from 'node:process'
+import { isStdioServerCommand } from '../../../src/cli/stdio-server-command'
 import {
   isOrcaInternalChildName,
   ORCA_INTERNAL_CHILD_FLAG,
@@ -22,7 +23,7 @@ async function runCli(args: readonly string[]): Promise<void> {
     typeof process.env.ORCA_CLI_CWD === 'string' && process.env.ORCA_CLI_CWD.length > 0
       ? process.env.ORCA_CLI_CWD
       : process.cwd()
-  if (args[0] === 'mcp' && args[1] === 'stdio-bridge') {
+  if (isStdioServerCommand(args)) {
     const { main } = await import('../../../src/cli/index')
     await main([...args], cliCwd)
     return

@@ -75,7 +75,11 @@ function taskNotStartableNextSteps(detail: TaskNotStartableDetail): string[] {
 // Derive from detection’s expectedProcess keys: a five-name example was mistaken for an allowlist (#15125).
 // Launcher disablement does not gate detection; hand-started disabled agents still inject.
 const RECOGNIZED_AGENT_PROCESS_NAMES = [
-  ...new Set(Object.values(TUI_AGENT_CONFIG).map((config) => config.expectedProcess))
+  ...new Set(
+    Object.values(TUI_AGENT_CONFIG).flatMap((config) =>
+      config.chatOnly ? [] : [config.expectedProcess]
+    )
+  )
 ].sort()
 
 export function buildInjectRejectionMessage(terminal: string): string {

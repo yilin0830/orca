@@ -11,6 +11,7 @@ import {
 } from '../../../../shared/agent-launch/startup/agent-launch-runtime'
 import {
   getTuiAgentLaunchCommand,
+  isChatOnlyAgent,
   isTuiAgent,
   TUI_AGENT_CONFIG
 } from '../../../../shared/agent-launch/catalog/tui-agent-config'
@@ -62,7 +63,7 @@ export function resolveBareAgentLaunchCommand(args: {
 
   const cmdOverrides = args.settings.agentCmdOverrides ?? {}
   for (const agent of Object.keys(TUI_AGENT_CONFIG) as TuiAgent[]) {
-    if (!isTuiAgentEnabled(agent, args.settings.disabledTuiAgents)) {
+    if (isChatOnlyAgent(agent) || !isTuiAgentEnabled(agent, args.settings.disabledTuiAgents)) {
       continue
     }
     const override = cmdOverrides[agent]?.trim()

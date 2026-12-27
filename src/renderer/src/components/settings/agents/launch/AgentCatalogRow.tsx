@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { ExternalLink, MoreHorizontal } from 'lucide-react'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import { isChatOnlyAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -129,7 +130,10 @@ export function AgentCatalogRow({
         { agent: label, command: chatCommand }
       )
     : undefined
-  const commandInput = (
+  // Its chats never run a command, but read their server's address from the environment.
+  const chatOnly = isChatOnlyAgent(agentId)
+  const showsLaunchSettings = isDetected || chatOnly
+  const commandInput = chatOnly ? null : (
     <AgentCommandOverrideInput
       key={cmdOverride ?? defaultCmd}
       defaultCmd={defaultCmd}
@@ -323,8 +327,8 @@ export function AgentCatalogRow({
               controlRef={permissionRef}
             />
           )}
-          {!isDetected && launchChoiceEditor?.(permissionRef)}
-          {!isDetected && (
+          {!showsLaunchSettings && launchChoiceEditor?.(permissionRef)}
+          {!showsLaunchSettings && (
             <div>
               {commandInput}
               <p className="mt-2 text-2xs text-muted-foreground">
@@ -336,7 +340,7 @@ export function AgentCatalogRow({
               </p>
             </div>
           )}
-          {isDetected && (
+          {showsLaunchSettings && (
             <div>
               {commandInput}
               <div className="mt-2">
@@ -397,12 +401,14 @@ export function AgentCatalogRow({
                   />
                 </div>
               )}
-              <p className="mt-2 text-2xs text-muted-foreground">
-                {t(
-                  'auto.components.settings.AgentsPane.f9f127d664',
-                  'Customize the executable, launch arguments and environment.'
-                )}
-              </p>
+              {!chatOnly && (
+                <p className="mt-2 text-2xs text-muted-foreground">
+                  {t(
+                    'auto.components.settings.AgentsPane.f9f127d664',
+                    'Customize the executable, launch arguments and environment.'
+                  )}
+                </p>
+              )}
             </div>
           )}
         </div>

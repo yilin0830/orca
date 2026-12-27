@@ -57,6 +57,10 @@ for (const [agent, config] of Object.entries(TUI_AGENT_CONFIG)) {
     continue
   }
   AGENT_TYPE_IDS.add(agent)
+  // `ollama` also runs servers and other agents (`ollama launch codex`).
+  if (config.chatOnly) {
+    continue
+  }
   for (const candidate of [
     config.expectedProcess,
     ...getTuiAgentDetectCommands(config),

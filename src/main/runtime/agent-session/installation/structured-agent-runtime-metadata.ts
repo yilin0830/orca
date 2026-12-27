@@ -1,6 +1,9 @@
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import { launchAccountFencedError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
+import {
+  AgentSessionPreSpawnError,
+  launchAccountFencedError
+} from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import {
   hasReplayAccountIdentity,
   replayLaunchDirectoryMatches
@@ -58,14 +61,20 @@ export type StructuredAgentRuntimeCatalogEntry =
 
 // Why the host's data folder: a start runs Orca's installed release before PATH.
 function acpChatProgram(spec: AcpLaunchSpec): StructuredAgentChatProgram {
-  const { agent, managedRuntime } = spec
+  const { agent, managedRuntime, orcaCliServer, startNotice } = spec
   return {
     resolve: async (shellEnv, commandSettings) => {
       const env = { ...shellEnv, ...spec.env }
       inheritWindowsDiscoveryPath(shellEnv, env)
+      if (orcaCliServer && !(await orcaCliServer.presentOnHost(env))) {
+        throw new AgentSessionPreSpawnError(`${spec.command} is not on this host`, {
+          reason: 'cliMissing'
+        })
+      }
       const options = { commandSettings, dataDirectory: getProfileUserDataPath() }
       return { ...(await resolveAcpLaunchCommand(spec, env, options)), env }
     },
+    ...(startNotice ? { startNotice } : {}),
     ...(managedRuntime ? { installable: () => managedRuntime.pin() !== null } : {}),
     // Hosts without the user's own install can install Orca's copy.
     ...(isManagedAgentCli(agent) ? { installable: () => managedAgentCli(agent).available() } : {}),

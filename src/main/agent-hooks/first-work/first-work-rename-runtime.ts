@@ -1,5 +1,6 @@
 import type { OptionalStorePartsPick } from '../../persistence/loading-store/store-parts'
 import { access } from 'node:fs/promises'
+import { chatMessagesStayWithAgent } from '#shared/agent-session/capabilities/private-chat-agents'
 import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
@@ -281,7 +282,17 @@ export function firstWorkRetryDeps(
         : localMeta(worktreeId)?.createdWithAgent
     },
     nativeReads: (worktreeId) => ({
-      listSessions: () => runtime.workspaceChatRecords.ofWorkspace(worktreeId),
+      listSessions: async () => {
+        const store = await runtime.openAgentSessionRecordStore()
+        const { sessionIds, hasUnreadable } =
+          await runtime.workspaceChatRecords.ofWorkspace(worktreeId)
+        return {
+          sessionIds: sessionIds.filter(
+            (id) => !chatMessagesStayWithAgent(store.getRecord(id)?.provider ?? '')
+          ),
+          hasUnreadable
+        }
+      },
       readFirst: async (sessionId, sinceMs) =>
         (await runtime.openAgentSessionRecordStore()).firstSubmittedUserPrompt(sessionId, sinceMs)
     })
