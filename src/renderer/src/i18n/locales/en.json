@@ -36389,7 +36389,10 @@
     "usage": {
       "blockedUntilReset": "Blocked until the {{window}} limit resets in {{duration}}",
       "blockedUntilResetUnknown": "Blocked until the {{window}} limit resets",
-      "cursorModelsPool": "Cursor Models"
+      "cursorModelsPool": "Cursor Models",
+      "paceLasts": "On pace to last until the reset",
+      "paceRunsOut": "At this pace, runs out around {{time}}",
+      "evenUse": "Even use by now: {{usage}}"
     }
   },
   "files": {

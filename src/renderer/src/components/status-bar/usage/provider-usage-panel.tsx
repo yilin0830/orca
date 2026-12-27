@@ -8,7 +8,7 @@ import {
   formatResetCreditsAvailableLabel,
   type ResetCreditUnsupportedRuntime
 } from '../accounts/CodexResetCredits'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import {
   getProviderDisplayName,
   hasUsageData
@@ -21,7 +21,10 @@ import {
   getProviderUsageStatusLabel
 } from '../../../../../shared/agent-usage/status-copy/usage-error-copy'
 import { isMuseUsageNotReported } from '../../../../../shared/agent-usage/status-copy/usage-waiting-for-cli'
-import type { UsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
+import {
+  getDisplayedUsagePercentage,
+  type UsagePercentageDisplay
+} from '../../../../../shared/agent-usage/display/usage-percentage-display'
 import { useResetCountdownClock } from '@/components/status-bar/usage/useResetCountdownClock'
 import { recomputeOn } from '@/lib/recompute-on'
 import { ProviderExtraUsageSection } from './provider-extra-usage-section'
@@ -37,9 +40,31 @@ import { formatResetsInCaption } from './usage-reset-caption'
 import { getEarlierReadingLabel } from '../../../../../shared/agent-usage/status-copy/earlier-reading-copy'
 import { STRONG_USAGE_TRACK_CLASS } from './usage-health-tone'
 import { UsageBar, UsageValue } from './usage-meter'
+import { formatUsagePercentageLabel } from './usage-percentage-label'
 import { formatBlockedUsageReason } from './usage-blocked-reason'
 import { usageResetTimes } from '../../../../../shared/agent-usage/rate-limits/without-reset-windows'
 import { getBlockedUsageWindows } from '../../../../../shared/agent-usage/rate-limits/rate-limit-spent-windows'
+import { getUsageWindowPace, type UsagePace } from '#shared/agent-usage/display/usage-pace'
+import { formatUsageLimitResetClock } from '#shared/agent-session/failures/agent-session-usage-limit'
+
+function formatUsagePace(
+  pace: UsagePace,
+  windowMinutes: number,
+  now: number,
+  intlLocale: string,
+  t: Translate
+): string {
+  if (pace.runsOutAt === null) {
+    return t('statusBar.usage.paceLasts', 'On pace to last until the reset')
+  }
+  // Why: one percent of a week is over an hour, so a time to the minute would overclaim.
+  const step = (windowMinutes >= 24 * 60 ? 60 : 5) * 60_000
+  const rounded = Math.floor(pace.runsOutAt / step) * step
+  const at = rounded > now ? rounded : pace.runsOutAt
+  return t('statusBar.usage.paceRunsOut', 'At this pace, runs out around {{time}}', {
+    time: formatUsageLimitResetClock(at, now, intlLocale, { short: true })
+  })
+}
 
 // Tooltips invert the theme; use background text tokens for legible primary and secondary content.
 
@@ -51,6 +76,7 @@ function ProviderRateLimitWindowSection({
   emptyBarClass,
   usagePercentageDisplay,
   now,
+  pace,
   blockedReason
 }: {
   window: RateLimitWindow | null
@@ -60,6 +86,7 @@ function ProviderRateLimitWindowSection({
   emptyBarClass: string
   usagePercentageDisplay: UsagePercentageDisplay
   now: number
+  pace: UsagePace | null
   /** Set while a spent window blocks this one; null once that window's known reset has passed. */
   blockedReason?: string | null
 }): React.JSX.Element | null {
@@ -69,6 +96,13 @@ function ProviderRateLimitWindowSection({
     return null
   }
   const caption = formatResetsInCaption(window.resetsAt, now, intlLocale, t)
+  const evenUsePercent = pace && pace.elapsedShare * 100
+  const evenUseLabel =
+    evenUsePercent === null
+      ? undefined
+      : t('statusBar.usage.evenUse', 'Even use by now: {{usage}}', {
+          usage: formatUsagePercentageLabel(evenUsePercent, usagePercentageDisplay, t)
+        })
 
   return (
     <div
@@ -90,13 +124,31 @@ function ProviderRateLimitWindowSection({
         />
       </div>
       {/* Why: fill follows the selected percentage; only this card colors it by consumption. */}
-      <UsageBar
-        usedPercent={window.usedPercent}
-        display={usagePercentageDisplay}
-        tone={blockedReason !== undefined ? 'plain' : 'health'}
-        className="h-[6px] w-full"
-        trackClassName={emptyBarClass}
-      />
+      <div className="relative" title={evenUseLabel}>
+        <UsageBar
+          usedPercent={window.usedPercent}
+          display={usagePercentageDisplay}
+          tone={blockedReason !== undefined ? 'plain' : 'health'}
+          className="h-[6px] w-full"
+          trackClassName={emptyBarClass}
+        />
+        {evenUsePercent === null ? null : (
+          <span
+            data-usage-even-use
+            className={`absolute -inset-y-[3px] w-0.5 -translate-x-1/2 rounded-full bg-current ${textClass}`}
+            style={{
+              left: `${getDisplayedUsagePercentage(evenUsePercent, usagePercentageDisplay)}%`
+            }}
+          >
+            <span className="sr-only">{evenUseLabel}</span>
+          </span>
+        )}
+      </div>
+      {pace ? (
+        <div data-usage-pace className={pace.runsOutAt === null ? mutedClass : textClass}>
+          {formatUsagePace(pace, window.windowMinutes, now, intlLocale, t)}
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -264,6 +316,7 @@ export function ProviderPanel({
           emptyBarClass={emptyBarClass}
           usagePercentageDisplay={usagePercentageDisplay}
           now={now}
+          pace={s.window && !blocked?.has(s.window) ? getUsageWindowPace(p, s.window, now) : null}
           blockedReason={
             s.window && blocked?.has(s.window)
               ? formatBlockedUsageReason(p, blocked.get(s.window), now, t)
