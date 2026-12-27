@@ -9,7 +9,11 @@ import {
   AGENT_SESSION_AVAILABILITY_METHOD,
   type AgentSessionAvailabilityFrame
 } from '../../../../../../shared/agent-session/agent-discovery/agent-session-agent-availability'
-import { STRUCTURED_AGENT_RUNTIME_METADATA } from '../../../../agent-session/installation/structured-agent-runtime-metadata'
+import { offeredStructuredAgents } from '../../../../agent-session/installation/structured-agent-runtime-metadata'
+import {
+  customAcpAgentName,
+  isCustomAcpAgentId
+} from '#shared/agent-launch/catalog/custom-acp-agent'
 import { defineMethod, defineStreamingMethod } from '../../../core'
 import { requireStructuredCapability } from '../creation/structured-agent-session-gate'
 import {
@@ -32,17 +36,20 @@ export const STRUCTURED_AGENT_SESSION_AGENTS_METHODS = [
     handler: async (_params, ctx): Promise<AgentSessionAgentsResult> => {
       requireStructuredCapability(ctx)
       return {
-        agents: STRUCTURED_AGENT_RUNTIME_METADATA.filter(({ definition }) =>
-          clientReadsStructuredSessionAgent(ctx, definition.agent)
-        ).map(({ definition }) => ({
-          agent: definition.agent,
-          capabilities: {
-            ...definition.capabilities,
-            // Orca lists the servers of an agent with no `/mcp` of its own.
-            mcpServers: true
-          },
-          ...(definition.managedRuntime?.() ? { managedRuntime: true as const } : {})
-        }))
+        agents: offeredStructuredAgents()
+          .filter(({ definition }) => clientReadsStructuredSessionAgent(ctx, definition.agent))
+          .map(({ definition }) => ({
+            agent: definition.agent,
+            capabilities: {
+              ...definition.capabilities,
+              // Orca lists the servers of an agent with no `/mcp` of its own.
+              mcpServers: true
+            },
+            ...(definition.managedRuntime?.() ? { managedRuntime: true as const } : {}),
+            ...(isCustomAcpAgentId(definition.agent)
+              ? { name: customAcpAgentName(definition.agent) }
+              : {})
+          }))
       }
     }
   }),

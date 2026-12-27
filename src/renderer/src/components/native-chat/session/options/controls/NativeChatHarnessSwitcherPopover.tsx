@@ -15,7 +15,7 @@ import { retryAgentPickerCatalog } from '../../../../agent/agent-launch-picker-a
 import { useAgentPickerDraftScope } from '../../../../agent/agent-launch-picker-drafts'
 import { agentLaunchSetupShownChoices } from '../../../../agent/agent-launch-setup-state'
 import { agentPickerOpeningAgent } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
-import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { isTuiOrCustomAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import {
   codexChatPickDefaults,
   codexLiveSwitchDefaults,
@@ -192,8 +192,8 @@ function HarnessSwitcherBody({
   const close = () => void lastSwitch.current.then((saved) => saved && onClose())
   const openingAgent = agentPickerOpeningAgent(
     chatEntries,
-    isTuiAgent(selectedAgent) ? selectedAgent : null,
-    isTuiAgent(activeAgent) ? activeAgent : undefined
+    isTuiOrCustomAgent(selectedAgent) ? selectedAgent : null,
+    isTuiOrCustomAgent(activeAgent) ? activeAgent : undefined
   )
   const displayedAgent = paneAgent ?? openingAgent ?? activeAgent
   useEffect(() => {
@@ -310,8 +310,8 @@ function HarnessSwitcherBody({
   return (
     <AgentLaunchPickerDropdown
       entries={chatEntries}
-      agent={isTuiAgent(selectedAgent) ? selectedAgent : null}
-      keptAgent={isTuiAgent(activeAgent) ? activeAgent : undefined}
+      agent={isTuiOrCustomAgent(selectedAgent) ? selectedAgent : null}
+      keptAgent={isTuiOrCustomAgent(activeAgent) ? activeAgent : undefined}
       value={value}
       draftScope={draftScope}
       disabled={harnessSwitch.switching}

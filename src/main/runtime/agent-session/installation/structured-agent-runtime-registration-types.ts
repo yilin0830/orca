@@ -128,6 +128,8 @@ export type StructuredAgentChatProgram = {
 
 export type StructuredAgentRuntimeMetadata = StructuredAgentCliConversations & {
   definition: StructuredAgentDefinition
+  /** False for an agent the user turned off or removed, whose chats this host still holds. */
+  offered?: () => boolean
   /** How this agent's models are listed before any session of it runs. Required: an agent that
    *  cannot list says so, rather than being left out of the shared catalog. */
   modelCatalog: (context: StructuredAgentModelCatalogContext) => AgentModelCatalogDiscovery

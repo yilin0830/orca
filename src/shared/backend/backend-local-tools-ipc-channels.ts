@@ -1,6 +1,6 @@
 import { WSL_CONFIRM_UNREGISTERED_DISTRO_CHANNEL } from '../remote-runtime/wsl-hosts/wsl-distro-not-installed-refusal'
 
-/** Local desktop tool channels (agent detection, CLI auto-update, avatar generation, WSL distro check) owned by the desktop backend. */
+/** Local desktop tool channels (agent detection, CLI auto-update, user-defined agents, avatar generation, WSL distro check) owned by the desktop backend. */
 
 export const PREFLIGHT_IPC_CHANNELS = [
   'preflight:check',
@@ -16,6 +16,12 @@ export const AGENT_CLI_AUTO_UPDATE_IPC_CHANNELS = [
   'agentCliAutoUpdate:answerCard'
 ] as const
 
+export const CUSTOM_ACP_AGENT_IPC_CHANNELS = [
+  'customAcpAgents:list',
+  'customAcpAgents:save',
+  'customAcpAgents:remove'
+] as const
+
 export const AVATAR_GENERATION_IPC_CHANNELS = [
   'avatarGeneration:capability',
   'avatarGeneration:antigravitySignIn',
@@ -26,8 +32,12 @@ export const AVATAR_GENERATION_IPC_CHANNELS = [
 export const BACKEND_LOCAL_TOOLS_IPC_INVOKE_CHANNELS = [
   ...PREFLIGHT_IPC_CHANNELS,
   ...AGENT_CLI_AUTO_UPDATE_IPC_CHANNELS,
+  ...CUSTOM_ACP_AGENT_IPC_CHANNELS,
   ...AVATAR_GENERATION_IPC_CHANNELS,
   WSL_CONFIRM_UNREGISTERED_DISTRO_CHANNEL
 ] as const
 
-export const BACKEND_LOCAL_TOOLS_HOST_SEND_CHANNELS = ['agentCliAutoUpdate:changed'] as const
+export const BACKEND_LOCAL_TOOLS_HOST_SEND_CHANNELS = [
+  'agentCliAutoUpdate:changed',
+  'customAcpAgents:changed'
+] as const

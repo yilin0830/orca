@@ -37,7 +37,12 @@ import { installProviderRelayDurability } from '../../../provider-relay/app-prov
 import { readProviderDetachedJobs } from '../../../provider-process/provider-detached-jobs'
 import { installProviderRelayRecords } from '../../../provider-relay/provider-relay-placed-records'
 import type { StructuredAgentAdapterContext } from './structured-agent-runtime-registration-types'
-import { STRUCTURED_AGENT_RUNTIME_REGISTRATIONS } from './structured-agent-runtime-registrations'
+import {
+  onCustomAgentRuntimeAdded,
+  STRUCTURED_AGENT_RUNTIME_CATALOG,
+  type StructuredAgentRuntimeCatalogEntry
+} from './structured-agent-runtime-metadata'
+import { structuredAgentRuntimeRegistration } from './structured-agent-runtime-registrations'
 import { createStructuredAgentSessionLifecycleDelivery } from '../lifecycle/structured-agent-session-lifecycle-delivery'
 import { createStructuredAgentSessionDispatchFollowUps } from '../lifecycle/structured-agent-session-dispatch-followups'
 import type { CatalogOwner } from '../model-catalog/structured-agent-model-catalog-wiring'
@@ -77,10 +82,17 @@ export async function installOnJournal(
     }),
     host: () => host
   }
-  const registrations = STRUCTURED_AGENT_RUNTIME_REGISTRATIONS.map(
-    ({ definition, createAdapter }) => ({ definition, adapter: createAdapter(context) })
-  )
+  const register = (entry: StructuredAgentRuntimeCatalogEntry) => {
+    const { definition, createAdapter } = structuredAgentRuntimeRegistration(entry)
+    return { definition, adapter: createAdapter(context) }
+  }
+  const registrations = STRUCTURED_AGENT_RUNTIME_CATALOG.map(register)
   const agents = new StructuredAgentRegistry(registrations)
+  const stopAddingAgents = onCustomAgentRuntimeAdded((entry) => {
+    const registration = register(entry)
+    registrations.push(registration)
+    agents.add(registration)
+  })
   const adapter = new StructuredAgentSessionAdapterRouter(agents, async () => {
     await Promise.all(registrations.map((registration) => registration.adapter.closeAll()))
   })
@@ -219,6 +231,7 @@ export async function installOnJournal(
   let stopCommands: (() => void) | undefined
   let detachCatalog: (() => void) | undefined
   const stopOwnedWork = (): Promise<void> => {
+    stopAddingAgents()
     stopAccountRecovery?.()
     stopCodexProofPruning()
     turnAttention?.stop()
@@ -297,11 +310,12 @@ export async function installOnJournal(
     adapter,
     journalDatabase,
     waitForRecovery: lifecycle.drain,
-    drainPendingWrites: createPendingWritesDrainer(
-      registrations.map(({ adapter }) => adapter),
-      store,
-      deps.logger
-    ),
+    drainPendingWrites: () =>
+      createPendingWritesDrainer(
+        registrations.map(({ adapter }) => adapter),
+        store,
+        deps.logger
+      )(),
     stopBackgroundWork: stopOwnedWork
   }
 }

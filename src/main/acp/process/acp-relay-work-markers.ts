@@ -16,13 +16,14 @@ import { ACP_SESSION_UPDATE_METHODS } from './acp-session-update-fields'
 export function acpSpecRelays(
   spec: Pick<
     AcpLaunchSpec,
-    'privateTempDirectory' | 'signIn' | 'launchAccount' | 'sharedServer'
+    'privateTempDirectory' | 'endsWithOrca' | 'signIn' | 'launchAccount' | 'sharedServer'
   > & {
     dialect?: Pick<AcpDialect, 'promptSteers'>
   }
 ): boolean {
   return (
     !spec.privateTempDirectory &&
+    !spec.endsWithOrca &&
     !spec.signIn &&
     !spec.launchAccount &&
     !spec.sharedServer &&

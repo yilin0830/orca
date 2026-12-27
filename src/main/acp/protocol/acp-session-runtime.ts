@@ -76,7 +76,9 @@ export class AcpSessionRuntime {
     this.initialized ??= this.call(
       'initialize',
       acpInitializeRequest(this.options),
-      Acp.InitializeResponseSchema
+      Acp.InitializeResponseSchema,
+      undefined,
+      this.options.initializeTimeoutMs
     )
       .then((response) => {
         if (response.protocolVersion !== Acp.ACP_PROTOCOL_VERSION) {

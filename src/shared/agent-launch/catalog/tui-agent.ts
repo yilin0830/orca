@@ -1,4 +1,4 @@
-export type TuiAgent =
+export type BuiltInTuiAgent =
   | 'claude'
   | 'claude-agent-teams' // Claude Code Agent Teams via Orca native panes
   | 'codebuddy'
@@ -46,3 +46,7 @@ export type TuiAgent =
   | 'dsh' // DeepSeek Harness (`dsh`, launched through its `dsh-tui` terminal profile)
   | 'reasonix' // Reasonix (DeepSeek-native, `reasonix` CLI)
   | 'jcode'
+
+export type CustomAcpAgentId = `custom-acp-${string}`
+
+export type TuiAgent = BuiltInTuiAgent | CustomAcpAgentId

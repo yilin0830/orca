@@ -1,4 +1,5 @@
 import { defaultFilter } from 'cmdk'
+import { isCustomAcpAgentId } from '#shared/agent-launch/catalog/custom-acp-agent'
 import { modelPickerSections } from '../../../../shared/agent-session/options/model-catalog/legacy-agent-models'
 import { savedModelLabel } from '../../../../shared/agent-session/options/model-catalog/model-id-label'
 import { nativeChatModelDuplicateNameDetails } from '../../../../shared/native-chat/input/session-options/native-chat-model-duplicate-names'
@@ -213,7 +214,8 @@ export function agentLaunchSetupCatalogState(
   const hasUsableModels =
     hasModels || Boolean(currentModel && !models.some((model) => model.id === currentModel))
   const catalogPending = !hasUsableModels && entry.catalogRead === 'pending'
-  const settled = !hasUsableModels && !catalogPending
+  // A user-defined agent names its models only in a running chat, so none is not a failure.
+  const settled = !hasUsableModels && !catalogPending && !isCustomAcpAgentId(entry.agent)
   const unsupported =
     settled &&
     (entry.catalogRead === 'unsupported' ||

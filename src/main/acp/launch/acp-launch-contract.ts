@@ -294,6 +294,12 @@ export type AcpLaunchSpec = AcpToolFreeStore & {
   sharedToolProcess?: SharedToolProcessConfig
   /** Isolate processes whose agent temp files collide. */
   privateTempDirectory?: true
+  /** Quitting Orca ends the agent, whose chat reopens by loading its session. */
+  endsWithOrca?: true
+  /** Ends a chat's start when the program leaves `initialize` unanswered this long. */
+  initializeTimeoutMs?: number
+  /** This spec as it stands now, for one whose program the user can edit while a launch resolves. */
+  forOneLaunch?(): AcpLaunchSpec
   /** Prefer session/resume even when loading is supported. */
   resumePreference?: 'resume'
   conversationBackend?: AcpConversationBackend

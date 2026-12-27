@@ -7,6 +7,7 @@ import type {
   GitCommitActionResult
 } from '../../../shared/git/commands/git-commit-action'
 import { ipcRenderer } from 'electron'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type {
   GitForkSyncExpectedUpstream,
   GitForkSyncResult
@@ -204,7 +205,7 @@ export const gitApi = {
     connectionId?: string
     sourceControlAiResolvedParams?: unknown
     sourceControlAi?: unknown
-    agentCmdOverrides?: Record<string, string>
+    agentCmdOverrides?: Partial<Record<TuiAgent, string>>
   }) => ipcRenderer.invoke('git:generateCommitMessage', args),
   discoverCommitMessageModels: (args: {
     agentId: string
@@ -228,7 +229,7 @@ export const gitApi = {
     connectionId?: string
     sourceControlAiResolvedParams?: unknown
     sourceControlAi?: unknown
-    agentCmdOverrides?: Record<string, string>
+    agentCmdOverrides?: Partial<Record<TuiAgent, string>>
   }) => ipcRenderer.invoke('git:generatePullRequestFields', args),
   cancelGeneratePullRequestFields: (args: {
     worktreePath: string

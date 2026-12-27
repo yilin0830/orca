@@ -21,6 +21,7 @@ import { readRuntimeStatusesForView } from '@/store/slices/runtime-status/views/
 import { useAppStateValueWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { STRUCTURED_AGENT_SESSION_AVAILABILITY_RUNTIME_CAPABILITY as AVAILABILITY } from '../../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import * as ExecutionHost from '../../../../../shared/execution-host/execution-host'
+import { isCustomAcpAgentId } from '#shared/agent-launch/catalog/custom-acp-agent'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { useAgentMenuDetection } from './use-agent-menu-detection'
 import { useAgentMenuSettingsSubscription } from './use-agent-menu-settings-subscription'
@@ -59,7 +60,12 @@ export function useNewTabAgentMenuRows(
   options?: AgentMenuObservationOptions
 ): NewTabAgentMenuModel {
   // Only the new-tab menu opens setup chats; pickers that save an agent need one that runs.
-  const observationOptions = { ...options, offerAgentSetup: true, terminalOffered: true }
+  const observationOptions = {
+    ...options,
+    offerAgentSetup: true,
+    offerCustomAgents: true,
+    terminalOffered: true
+  }
   return useAgentMenuObservation(target, open, detectionTarget, observationOptions).model
 }
 
@@ -150,7 +156,10 @@ export function useAgentMenuObservation(
         .filter(isTuiAgent)
         .filter((agent) => nativeChatPreferenceFor(settings, agent))
     ])
-  ].filter(isTuiAgent)
+  ].filter(
+    (agent): agent is TuiAgent =>
+      isTuiAgent(agent) || (options?.offerCustomAgents === true && isCustomAcpAgentId(agent))
+  )
   const inventoryFailed =
     detection.detectedIds === null && (detection.detectionFailed || detection.needsServerUpdate)
   const localAcquiring = ['unlearned', 'pending'].includes(localCapabilities.state)

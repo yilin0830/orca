@@ -16,6 +16,8 @@ export type AcpSessionRuntimeOptions = {
   /** Allow overlapping `session/prompt` RPCs for agents that steer in place without `session/cancel`. */
   concurrentPrompts?: boolean
   clientInfo?: InitializeRequest['clientInfo']
+  /** Rejects an unanswered `initialize`; absent, it waits for the answer. */
+  initializeTimeoutMs?: number
   /** Opt-in because advertising forms changes agent behaviour; requests use the generic handlers. */
   clientCapabilities?: Pick<ClientCapabilities, 'elicitation' | 'plan' | '_meta'>
   /** A namespaced steering RPC, for agents that advertise it without the ACP extension prefix. */

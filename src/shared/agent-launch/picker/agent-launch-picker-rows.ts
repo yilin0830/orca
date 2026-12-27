@@ -5,6 +5,7 @@ import {
   type NativeChatDefaultSettings
 } from '../choices/structured-native-chat-launch-route'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
+import { isCustomAcpAgentId } from '../catalog/custom-acp-agent'
 import type { TuiAgent } from '../catalog/tui-agent'
 import { filterEnabledTuiAgents, TUI_AGENT_AUTO_PICK_ORDER } from '../catalog/tui-agent-selection'
 import type { AgentSessionChatProgram } from '../../agent-session/agent-discovery/agent-session-agent-availability'
@@ -36,7 +37,10 @@ export function orderAgentLaunchPickerAgents(
   disabled?: Iterable<unknown> | null
 ): TuiAgent[] {
   const enabled = filterEnabledTuiAgents(detected, disabled)
-  const ordered = TUI_AGENT_AUTO_PICK_ORDER.filter((agent) => enabled.includes(agent))
+  const ordered: TuiAgent[] = [
+    ...TUI_AGENT_AUTO_PICK_ORDER.filter((agent) => enabled.includes(agent)),
+    ...enabled.filter(isCustomAcpAgentId)
+  ]
   return defaultAgent && defaultAgent !== 'blank' && ordered.includes(defaultAgent)
     ? [defaultAgent, ...ordered.filter((agent) => agent !== defaultAgent)]
     : ordered
@@ -114,7 +118,8 @@ export function buildNewTabAgentMenuRows(args: {
   const chatAgents = filterEnabledTuiAgents(args.chatAgents, settings?.disabledTuiAgents)
   const canOpen = (agent: TuiAgent): boolean =>
     chatProgramOffered(args.chatProgram(agent)) ||
-    (args.chatProgram(agent) === 'unknown' && installed.includes(agent))
+    (args.chatProgram(agent) === 'unknown' &&
+      (installed.includes(agent) || isCustomAcpAgentId(agent)))
   // Only uninstalled programs: an unreadable one stays a failed check, never an install prompt.
   const needsSetup = (agent: TuiAgent): boolean =>
     args.offerAgentSetup === true &&
@@ -130,7 +135,8 @@ export function buildNewTabAgentMenuRows(args: {
       !installed.includes(agent) &&
       chatProgramInstalled(args.chatProgram(agent)) &&
       args.hostChatAnswer(agent) === 'yes'
-    const displayed = chatOnly || nativeChatPreferenceFor(settings, agent)
+    const displayed =
+      chatOnly || isCustomAcpAgentId(agent) || nativeChatPreferenceFor(settings, agent)
     if (!displayed && (!installed.includes(agent) || !canOpen(agent))) {
       continue
     }

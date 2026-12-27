@@ -1,12 +1,25 @@
-import { withProviderDiagnostic } from '../../../../shared/agent-session/failures/agent-session-failure'
+import {
+  providerDiagnostic,
+  withProviderDiagnostic
+} from '../../../../shared/agent-session/failures/agent-session-failure'
 import { AgentSessionAcquisitionRefusal } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import type { StructuredAgentSessionAdapter } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import type { StructuredAgentSessionProviderOpenInput } from '../../../native-chat/agent-session-wire/startup/structured-agent-session-provider-open-contract'
+import { AcpRequestTimeoutError } from '../../transport/acp-errors'
 import { acpAgentName } from '../acp-structured-agent-definitions'
 import { acpStartupFailure } from '../children/acp-structured-child'
 import type { AcpStructuredChildren } from '../children/acp-structured-child-lifecycle'
 import { acpStartFailure } from './acp-startup-outcome'
 import { withAcpStartupDiagnostic } from './acp-startup-diagnostic'
+
+/** Only a spec for a command of the user's own bounds `initialize`. */
+function unansweredInitializeRefusal(): AgentSessionAcquisitionRefusal {
+  const words = 'the program did not answer as an Agent Client Protocol (ACP) agent'
+  return withProviderDiagnostic(
+    new AgentSessionAcquisitionRefusal(words, 'agentCommandNotRunnable'),
+    providerDiagnostic(words, 'person')
+  )
+}
 
 /** A start's open answers with the agent's verdict; a child that already ended answers with how
  *  it ended, and an answer its own exit followed is still worded as that exit. */
@@ -33,6 +46,9 @@ export async function openAcpStart(
         onStartingMcpServers: input.onStartingMcpServers
       })
       .catch((error: unknown) => {
+        if (error instanceof AcpRequestTimeoutError && error.method === 'initialize') {
+          throw unansweredInitializeRefusal()
+        }
         const failure = acpStartupFailure(child, error)
         if (!failure) {
           throw error

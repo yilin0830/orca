@@ -1,5 +1,6 @@
 // Syncs a bot's default agent and launch options when the owner's Home Chat switches harness.
 import type { ConfiguredChatPermission } from '../../../shared/agent-launch/permissions/agent-chat-switch-permission'
+import { isCustomAcpAgentId } from '#shared/agent-launch/catalog/custom-acp-agent'
 import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
 import {
   hasTypedAgentPermission,
@@ -143,9 +144,10 @@ export function createConfiguredPermissionMode(deps: {
       mode: configuredChatPermissionMode(agent, pinned, settings),
       agentOverride:
         !pinned &&
-        isTuiAgent(agent) &&
-        hasTypedAgentPermission(settings) &&
-        resolveAgentPermission(agent, settings).source === 'agent'
+        (isCustomAcpAgentId(agent) ||
+          (isTuiAgent(agent) &&
+            hasTypedAgentPermission(settings) &&
+            resolveAgentPermission(agent, settings).source === 'agent'))
     }
   }
 }

@@ -55,6 +55,7 @@ export function buildCapabilitySettingsSections(
         includeAgentAwake: !isWebClient,
         includeAgentChatChoice: !isWebClient,
         includeAgentRuntime: isLocalWindowsHost,
+        includeCustomAgents: !isWebClient,
         includeAgentWorkspaceTrust: !isWebClient,
         includeDeleteAgentHistory: !isWebClient,
         includeCodexTerminalServerIsolation: !isWebClient,

@@ -22,6 +22,9 @@ import { isWebRuntimeSessionActive } from '@/runtime/web-session-tabs-sync/ident
 import { launchAgentInWebHostTab } from '@/lib/agent-session/launch/new-tab/launch-agent-web-host-tab'
 import { resolveAgentStartupPlanInputs } from '../../../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
 import { readAgentLaunchPreferencesForWorktree } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
+import { isCustomAcpAgentId } from '#shared/agent-launch/catalog/custom-acp-agent'
+import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
+import { translate } from '@/i18n/i18n'
 import { TUI_AGENT_CONFIG } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import {
   agentTabLaunchStore,
@@ -141,6 +144,14 @@ function openAgentInNewTab(
       return null
     }
     return structured
+  }
+  if (isCustomAcpAgentId(agent)) {
+    const message = translate(
+      'agents.custom.chatOnly',
+      '{{agent}} only runs in a chat, which this workspace can’t open right now.',
+      { agent: getAgentLabel(agent) }
+    )
+    return refuseAgentTabLaunch(args, message, () => toast.error(message), notifyFailure)
   }
 
   const executionContext = resolveAgentLaunchExecutionContext(store, {
