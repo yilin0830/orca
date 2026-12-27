@@ -128,6 +128,7 @@ export function parseMiniMaxUsageItem(value: unknown): MiniMaxUsageSnapshot | nu
     usedPercent,
     windowMinutes: MINIMAX_SESSION_WINDOW_MINUTES,
     resetsAt: endTime,
+    startsAt: startTime,
     resetDescription: null
   }
   const weekly = parseMiniMaxWeeklyWindow(item)

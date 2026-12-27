@@ -8,6 +8,8 @@ export type RateLimitWindow = {
   windowMinutes: number
   /** Unix ms timestamp when the window resets, if known. */
   resetsAt: number | null
+  /** Unix ms timestamp when the window began, set only when the provider reports it. */
+  startsAt?: number
   /** Human-readable reset description, e.g. "2:30 PM" or "Thu". */
   resetDescription: string | null
 }

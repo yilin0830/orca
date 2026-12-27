@@ -142,6 +142,7 @@ export function mapCursorUsageSummary(summary: CursorUsageSummary): CursorUsageM
     usedPercent: clampPercent(percent),
     windowMinutes,
     resetsAt: endMs,
+    ...(startMs === null ? {} : { startsAt: startMs }),
     resetDescription: description
   })
 
@@ -268,6 +269,7 @@ export function mapCursorLegacyRequestQuota(payload: unknown): RateLimitWindow |
     usedPercent: clampPercent((quota.used / quota.limit) * 100),
     windowMinutes: MONTHLY_WINDOW_MINUTES,
     resetsAt,
+    ...(startOfMonth === null ? {} : { startsAt: startOfMonth }),
     resetDescription: resetDescription(resetsAt)
   }
 }
