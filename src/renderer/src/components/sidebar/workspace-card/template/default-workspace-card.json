@@ -113,6 +113,7 @@
                   "when": "!vars.hasWindowMarker && !place.compactLine && vars.newStyle && !vars.folder && ws.detachedHead",
                   "props": { "hasHoverDetails": "=vars.hoverDetails && !ws.isRenaming" }
                 },
+                { "el": "Comparison", "when": "!vars.hasWindowMarker" },
                 { "el": "NotificationsMuted", "when": "!vars.hasWindowMarker" },
                 { "el": "WslBridgeOffline", "when": "!vars.hasWindowMarker" },
                 {

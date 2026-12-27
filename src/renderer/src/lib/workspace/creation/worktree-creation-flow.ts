@@ -20,6 +20,8 @@ import {
   getInitialWorktreeCreationPhase,
   getWorktreeCreationIndeterminate
 } from '@/lib/workspace/creation/worktree-creation-flow-startup'
+import { pickApprovedSetupHashes } from '#shared/worktree/creation/approved-setup-hashes'
+import type { Worktree } from '#shared/worktree/types'
 import { formatWorkspaceCreateError } from '@/lib/workspace/creation/workspace-create-error-format'
 
 type ContinueBackgroundWorktreeCreationOptions = {
@@ -49,11 +51,13 @@ export function preloadWorktreeCreationExecute(): void {
 // Contain fire-and-forget rejections or pending creation UI remains stuck without errors.
 function startWorktreeCreation(creationId: string, request: WorktreeCreationRequest): void {
   const originView = useAppStore.getState().activeView
+  const execute = (module: typeof WorktreeCreationExecuteModule) =>
+    module.executeWorktreeCreation(creationId, request, originView, (prepared, worktree) =>
+      startQueuedComparisonRuns(creationId, prepared, worktree)
+    )
   const execution = creationExecute
-    ? creationExecute.executeWorktreeCreation(creationId, request, originView)
-    : loadWorktreeCreationExecute().then((module) =>
-        module.executeWorktreeCreation(creationId, request, originView)
-      )
+    ? execute(creationExecute)
+    : loadWorktreeCreationExecute().then(execute)
   execution.catch((error: unknown) => {
     console.error('worktree create: unhandled failure', creationId, error)
     const store = useAppStore.getState()
@@ -62,6 +66,42 @@ function startWorktreeCreation(creationId: string, request: WorktreeCreationRequ
     }
     showWorktreeCreationError(store, creationId, originView, formatWorkspaceCreateError(error))
   })
+}
+
+/** Every run of a comparison starts from the first one's commit, so a moving base cannot separate them. */
+function startQueuedComparisonRuns(
+  firstCreationId: string,
+  first: WorktreeCreationRequest,
+  worktree: Pick<Worktree, 'head' | 'baseRef'>
+): void {
+  if (!first.comparisonQueue) {
+    return
+  }
+  const firstEntry = useAppStore.getState().pendingWorktreeCreations[firstCreationId]
+  if (firstEntry) {
+    // Retrying a first run whose agent failed to launch must not start the others again.
+    appStoreActions.updatePendingWorktreeCreation(firstCreationId, {
+      request: { ...firstEntry.request, comparisonQueue: undefined }
+    })
+  }
+  for (const queued of first.comparisonQueue) {
+    const request: WorktreeCreationRequest = {
+      ...queued,
+      baseBranch: worktree.head,
+      compareBaseRef: queued.compareBaseRef ?? worktree.baseRef,
+      // The first run already asked about setup scripts; the same commit needs no second answer.
+      hookPreparation: undefined,
+      executionHostId: first.executionHostId,
+      setupDecision: first.setupDecision,
+      ...pickApprovedSetupHashes(first)
+    }
+    const store = useAppStore.getState()
+    const shownCreationId = store.activePendingCreationId
+    const creationId = createBrowserUuid()
+    beginPendingCreation(creationId, request, getInitialWorktreeCreationPhase(request), true)
+    store.setActivePendingWorktreeCreation(shownCreationId)
+    startWorktreeCreation(creationId, request)
+  }
 }
 
 // The chat composer shows before the worktree exists, so a linked item's draft starts there.
@@ -103,28 +143,36 @@ export function switchCreationToChat(creationId: string): void {
   appStoreActions.updatePendingWorktreeCreation(creationId, { request })
 }
 
+function beginPendingCreation(
+  creationId: string,
+  request: WorktreeCreationRequest,
+  phase: WorktreeCreationPhase,
+  loaderVisible: boolean
+): void {
+  appStoreActions.beginPendingWorktreeCreation({
+    creationId,
+    phase,
+    status: 'creating',
+    startedAt: Date.now(),
+    indeterminate: getWorktreeCreationIndeterminate(request),
+    loaderVisible,
+    request
+  })
+  seedPendingChatDraft(creationId, request)
+}
+
 function revealPendingCreation(
   creationId: string,
   request: WorktreeCreationRequest,
   phase: WorktreeCreationPhase
 ): void {
   const store = useAppStore.getState()
-  const indeterminate = getWorktreeCreationIndeterminate(request)
   const loaderVisible = !(
     isInstantFolderWorktreeCreation(store, request) &&
     phase !== 'preparing' &&
     phase !== 'provisioning-vm'
   )
-  store.beginPendingWorktreeCreation({
-    creationId,
-    phase,
-    status: 'creating',
-    startedAt: Date.now(),
-    indeterminate,
-    loaderVisible,
-    request
-  })
-  seedPendingChatDraft(creationId, request)
+  beginPendingCreation(creationId, request, phase, loaderVisible)
   // Creation UI renders only in terminal view; activate it before publishing the panel.
   if (loaderVisible) {
     store.setActiveView('terminal')

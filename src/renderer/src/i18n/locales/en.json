@@ -26954,6 +26954,19 @@
         "yamlSource": "orca.yaml",
         "bothSources": "orca.yaml + local",
         "localSource": "local settings"
+      },
+      "comparison": {
+        "linkedItem": "Remove the linked item to compare",
+        "switchHint": "Send one prompt to several agents, each in its own worktree",
+        "switch": "Compare",
+        "chooseAgent": "Choose an agent",
+        "removeAgent": "Remove agent",
+        "addAgent": "Add agent",
+        "prompt": "Prompt",
+        "promptPlaceholder": "What should every agent do?",
+        "hint": "Sent to every agent as soon as its worktree is ready. All worktrees start from the same commit.",
+        "agents": "Agents",
+        "create": "Create {{value0}} worktrees"
       }
     },
     "JiraIssueWorkspace": {
@@ -27351,6 +27364,25 @@
         "moreFailures": "…and {{count}} more",
         "addedCount_other": "Added {{count}} files"
       }
+    },
+    "comparison": {
+      "close": "Close comparison",
+      "refresh": "Refresh changes",
+      "keepHint": "Keeping one asks before removing the other worktrees. Nothing is merged or pushed.",
+      "failedToStart": "Failed to start",
+      "waiting": "Waiting for the first worktree",
+      "missing": "Never started, or its worktree was removed",
+      "changesUnavailable": "Changes unavailable",
+      "noChanges": "No changes",
+      "changedFiles_one": "{{count}} file changed",
+      "changedFiles_other": "{{count}} files changed",
+      "run": "Run {{value0}}",
+      "retry": "Retry",
+      "open": "Open",
+      "viewChanges": "View changes",
+      "keep": "Keep only this",
+      "openBadge": "Open comparison",
+      "failedToStartBecause": "Failed to start: {{value0}}"
     }
   },
   "dashboardPopout": {

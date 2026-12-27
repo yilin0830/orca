@@ -120,7 +120,17 @@ export type QuickCreationRequestInput = {
   setupOnly: boolean
 }
 
+export type QuickComparisonRun = Pick<
+  QuickSubmitOptions,
+  'launchChoice' | 'launchInputs' | 'legacyLaunchInputs' | 'onLegacyPreparationFailure'
+> & {
+  agent: TuiAgent
+  modelLabel?: string
+}
+
 export type QuickSubmitOptions = {
+  /** Sends one prompt to every run, each in its own worktree. */
+  comparison?: { prompt: string; runs: readonly QuickComparisonRun[] }
   onLegacyPreparationFailure?: (error: unknown) => void
   setupOnly?: boolean
   launchChoice?: AgentLaunchChoice
