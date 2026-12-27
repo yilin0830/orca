@@ -25806,7 +25806,20 @@
         "bothSources": "orca.yaml + 本地",
         "localSource": "本地设置"
       },
-      "setupCheckFailed": "无法检查设置脚本配置，请重试"
+      "setupCheckFailed": "无法检查设置脚本配置，请重试",
+      "comparison": {
+        "linkedItem": "移除已关联的条目才能比较",
+        "switchHint": "把同一个提示发给多个智能体，各自使用自己的工作树",
+        "switch": "比较",
+        "chooseAgent": "选择智能体",
+        "removeAgent": "移除智能体",
+        "addAgent": "添加智能体",
+        "prompt": "提示",
+        "promptPlaceholder": "每个智能体要做什么？",
+        "hint": "工作树准备好后就会发给每个智能体，所有工作树都从同一个提交开始",
+        "agents": "智能体",
+        "create": "创建 {{value0}} 个工作树"
+      }
     },
     "JiraIssueWorkspace": {
       "pendingChange": "另一个议题更改正在进行中"
@@ -26203,6 +26216,24 @@
         "addedCount_other": "已添加 {{count}} 个文件",
         "moreFailures": "…还有 {{count}} 个"
       }
+    },
+    "comparison": {
+      "close": "关闭比较",
+      "refresh": "刷新更改",
+      "keepHint": "只保留一个时，移除其他工作树前会先询问，不会合并或推送任何内容",
+      "failedToStart": "无法启动",
+      "waiting": "等待第一个工作树",
+      "missing": "从未启动，或其工作树已移除",
+      "changesUnavailable": "无法获取更改",
+      "noChanges": "没有更改",
+      "changedFiles_other": "{{count}} 个文件已更改",
+      "run": "运行 {{value0}}",
+      "retry": "重试",
+      "open": "打开",
+      "viewChanges": "查看更改",
+      "keep": "只保留这个",
+      "openBadge": "打开比较",
+      "failedToStartBecause": "无法启动：{{value0}}"
     }
   },
   "dashboardPopout": {
