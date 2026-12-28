@@ -4125,7 +4125,8 @@
           "qoder_cn_label": "Qoder CLI China",
           "jcode_label": "Jcode",
           "minimax_code_label": "MiniMax Code",
-          "reasonix_label": "Reasonix"
+          "reasonix_label": "Reasonix",
+          "ollama_label": "Ollama"
         }
       },
       "remotePairingCopy": {
@@ -23627,7 +23628,8 @@
         "automaticSwitchOnwardMoved": "{{from}} 已登出。已切換至 {{to}}",
         "permissionNextMessage": "{{mode}} 將從你的下一則訊息開始套用。停止目前回覆即可立即套用。",
         "permissionOwnNextMessage": "{{agent}} 設定將從你的下一則訊息開始套用。停止目前回覆即可立即套用。",
-        "codexModelRerouted": "Codex 已切換模型：{{from}} → {{to}}。"
+        "codexModelRerouted": "Codex 已切換模型：{{from}} → {{to}}。",
+        "ollamaRemote": "OLLAMA_HOST 指向另一台機器上的 Ollama 伺服器，因此此聊天中的訊息會離開這台機器。"
       },
       "composer": {
         "planMode": "計畫",
@@ -23820,7 +23822,10 @@
         "uploadNotSent": "未傳送：無法連線至 {{host}}。",
         "uploadHostUnreachable": "無法連線至 {{host}}。",
         "uploadIncomplete": "{{name}} 未完成上傳。{{reason}}",
-        "searchBotChats": "搜尋聊天"
+        "searchBotChats": "搜尋聊天",
+        "chatOnly": "僅聊天",
+        "chatOnlyHint": "此模型無法開啟檔案、執行命令或使用工具。它只看得到你送出的內容。",
+        "chatOnlyPlaceholder": "隨心輸入"
       },
       "tool": {
         "exitCode": "結束碼 {{value0}}",

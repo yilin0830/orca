@@ -6,6 +6,7 @@ import type { ComposerModalData } from '@/components/new-workspace/composer/comp
 import type { QuickSubmitOptions } from '@/hooks/composer-state/submission/quick-creation-request'
 import { quickWorkspacePickerInputs } from '@/lib/workspace/creation/quick-workspace-agent-selection'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { isChatOnlyAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { listedAgentIds } from '#shared/agent-launch/picker/agent-launch-picker-listing'
 import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import { WORKTREE_CREATE_COMPARISON_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/worktree-runtime-capabilities'
@@ -63,7 +64,7 @@ export function useComposerComparison(args: {
     ? listedAgentIds({
         detected: args.detectedAgents,
         disabled: observation.preferences.disabledTuiAgents
-      })
+      }).filter((agent) => !isChatOnlyAgent(agent))
     : []
   const [switchedOn, setSwitchedOn] = useState(false)
   const [picks, setPicks] = useState<readonly (ComparisonPick & { id: number })[]>([])
@@ -117,7 +118,8 @@ export function useComposerComparison(args: {
     setEnabled: (next: boolean) => {
       setSwitchedOn(next)
       if (next && picks.length < MIN_COMPARISON_RUNS) {
-        setPicks(withPick(withPick([], quickPick.agent ? quickPick : undefined)))
+        const comparable = quickPick.agent && !isChatOnlyAgent(quickPick.agent)
+        setPicks(withPick(withPick([], comparable ? quickPick : undefined)))
       }
     },
     addRun: runs.length < MAX_COMPARISON_RUNS ? () => setPicks(withPick(picks)) : undefined,

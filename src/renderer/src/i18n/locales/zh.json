@@ -2999,7 +2999,8 @@
           "qoder_label": "Qoder CLI",
           "qoder_cn_label": "Qoder CLI 中国版",
           "minimax_code_label": "MiniMax Code",
-          "reasonix_label": "Reasonix"
+          "reasonix_label": "Reasonix",
+          "ollama_label": "Ollama"
         }
       },
       "remotePairingCopy": {
@@ -22461,7 +22462,10 @@
         "uploadNotSent": "未发送：无法连接到 {{host}}。",
         "uploadHostUnreachable": "无法连接到 {{host}}。",
         "uploadIncomplete": "{{name}} 未完成上传。{{reason}}",
-        "searchBotChats": "搜索聊天"
+        "searchBotChats": "搜索聊天",
+        "chatOnly": "仅聊天",
+        "chatOnlyHint": "此模型无法打开文件、运行命令或使用工具。它只能看到你发送的内容。",
+        "chatOnlyPlaceholder": "随心输入"
       },
       "tool": {
         "result": "结果",
@@ -22896,7 +22900,8 @@
         "harnessSwitched": "已从 {{from}} 切换到 {{to}}",
         "changedFromCli": "已从命令行更改 · {{when}}",
         "changedInChat": "已在此聊天中更改 · {{when}}",
-        "changedAt": "已更改 · {{when}}"
+        "changedAt": "已更改 · {{when}}",
+        "ollamaRemote": "OLLAMA_HOST 指向另一台机器上的 Ollama 服务器，因此此聊天中的消息会离开这台机器。"
       },
       "providerFrame": {
         "byteCount_other": "{{count}} 字节",

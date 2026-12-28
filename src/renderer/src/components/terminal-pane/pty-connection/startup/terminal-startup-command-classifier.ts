@@ -10,6 +10,9 @@ const TERMINAL_STARTUP_COMMAND_EXTENSION_RE = /\.(?:exe|cmd|bat|ps1)$/i
 const KNOWN_TUI_AGENT_EXECUTABLES = new Set<string>()
 
 for (const config of Object.values(TUI_AGENT_CONFIG)) {
+  if (config.chatOnly) {
+    continue
+  }
   for (const candidate of [
     config.detectCmd,
     config.expectedProcess,

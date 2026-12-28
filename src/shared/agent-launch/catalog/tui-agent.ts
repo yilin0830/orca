@@ -46,6 +46,7 @@ export type BuiltInTuiAgent =
   | 'dsh' // DeepSeek Harness (`dsh`, launched through its `dsh-tui` terminal profile)
   | 'reasonix' // Reasonix (DeepSeek-native, `reasonix` CLI)
   | 'jcode'
+  | 'ollama' // Local Ollama models; chat only, no terminal agent
 
 export type CustomAcpAgentId = `custom-acp-${string}`
 

@@ -1,6 +1,7 @@
 import type { NativeChatAfterStopSend } from '../submit/native-chat-composer-target'
 import { translate } from '../../../../i18n/i18n'
 import type { Translate } from '../../../../i18n/use-translate'
+import { isChatOnlyAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import {
   NATIVE_CHAT_TURN_STATUS_COPY,
   NATIVE_CHAT_COMPOSER_PLACEHOLDER
@@ -10,7 +11,8 @@ export function nativeChatComposerPlaceholder(
   hasPty: boolean,
   canSend: boolean,
   afterStop?: NativeChatAfterStopSend,
-  t: Translate = translate
+  t: Translate = translate,
+  agent?: string
 ): string {
   if (!hasPty) {
     return t(
@@ -32,6 +34,9 @@ export function nativeChatComposerPlaceholder(
       'components.native-chat.status.sendAfterStop',
       NATIVE_CHAT_TURN_STATUS_COPY.sendAfterStop
     )
+  }
+  if (isChatOnlyAgent(agent)) {
+    return t('components.native-chat.composer.chatOnlyPlaceholder', 'Ask anything')
   }
   return t('components.native-chat.composer.placeholder', NATIVE_CHAT_COMPOSER_PLACEHOLDER)
 }

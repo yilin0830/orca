@@ -26,6 +26,8 @@ export type DraftPasteReadySignal = DraftPasteMarkerSignal | 'opencode-agent-row
 export type TuiAgentDetectionRuntime = NodeJS.Platform | 'wsl'
 
 export type TuiAgentConfig = {
+  /** Only opens as a chat: never detected or launched as a terminal agent, nor recognized in one. */
+  chatOnly?: true
   detectCmd: string
   /** Additional executable names that identify the same agent on PATH. */
   detectCmdAliases?: readonly string[]

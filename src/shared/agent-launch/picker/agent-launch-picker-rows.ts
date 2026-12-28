@@ -7,6 +7,7 @@ import {
 import type { ExecutionHostId } from '../../execution-host/execution-host'
 import { isCustomAcpAgentId } from '../catalog/custom-acp-agent'
 import type { TuiAgent } from '../catalog/tui-agent'
+import { isChatOnlyAgent } from '../catalog/tui-agent-config'
 import { filterEnabledTuiAgents, TUI_AGENT_AUTO_PICK_ORDER } from '../catalog/tui-agent-selection'
 import type { AgentSessionChatProgram } from '../../agent-session/agent-discovery/agent-session-agent-availability'
 import { agentSessionInstallCommand } from '../../agent-session/lifecycle/launch/agent-session-setup-commands'
@@ -130,13 +131,15 @@ export function buildNewTabAgentMenuRows(args: {
   const chatToo = new Set<TuiAgent>()
   for (const agent of chatAgents) {
     // A refused chat-only install is not this host's agent, so the install-first fallback stays.
+    // An agent with no CLI at all is offered only where its chat runs, whatever the default surface.
+    const noCli = isChatOnlyAgent(agent)
     const chatOnly =
-      args.includeChatOnlyInstalled === true &&
+      (noCli || args.includeChatOnlyInstalled === true) &&
       !installed.includes(agent) &&
       chatProgramInstalled(args.chatProgram(agent)) &&
       args.hostChatAnswer(agent) === 'yes'
     const displayed =
-      chatOnly || isCustomAcpAgentId(agent) || nativeChatPreferenceFor(settings, agent)
+      chatOnly || isCustomAcpAgentId(agent) || (!noCli && nativeChatPreferenceFor(settings, agent))
     if (!displayed && (!installed.includes(agent) || !canOpen(agent))) {
       continue
     }

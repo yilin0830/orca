@@ -18,6 +18,7 @@ import type {
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import { AUTO_TUI_AGENT_ARGS } from '../../../../../../shared/agent-launch/permissions/tui-agent-permissions'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import { isChatOnlyAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import {
   agentPermissionArgs,
   agentPermissionHasTerminalChoice,
@@ -253,11 +254,13 @@ export function AgentLaunchSettingsCatalog({
     permission: typed ? undefined : permissions.rows.get(agent.id),
     permissionChoice: choiceRow(agent.id),
     launchChoiceEditor:
-      choicesSupported && settings.agentChoices && (isDetected || chatOnly.has(agent.id))
+      choicesSupported &&
+      settings.agentChoices &&
+      (isDetected || chatOnly.has(agent.id) || isChatOnlyAgent(agent.id))
         ? (permissionControlRef) => (
             <AgentLaunchChoiceEditor
               permissionControlRef={permissionControlRef}
-              showArguments={isDetected}
+              showArguments={isDetected && !isChatOnlyAgent(agent.id)}
               catalogTarget={
                 detectionTarget.kind === 'ssh'
                   ? null
@@ -310,7 +313,8 @@ export function AgentLaunchSettingsCatalog({
     agent: (typeof catalog)[number],
     listedInstalled: boolean
   ): AgentCatalogRowProps => {
-    const isDetected = listedInstalled && detectedIds?.has(agent.id) === true
+    const isDetected =
+      listedInstalled && (detectedIds?.has(agent.id) === true || isChatOnlyAgent(agent.id))
     return {
       ...cliRowProps(agent, isDetected),
       opensAs: local

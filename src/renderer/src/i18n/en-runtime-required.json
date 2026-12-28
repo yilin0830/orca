@@ -2870,6 +2870,7 @@
         "historyRepaired": "Part of this chat's history couldn't be loaded.",
         "idleCompaction": "Context compacted while idle",
         "modelFallback": "Claude switched models: {{from}} → {{to}}.",
+        "ollamaRemote": "Messages in this chat leave this machine, because OLLAMA_HOST points to an Ollama server on another one.",
         "orcaStopCanContinue": "You can continue in this conversation.",
         "orcaStopCrash": "Orca on {{machine}} stopped unexpectedly while this response was in progress.",
         "orcaStopQuit": "Orca on {{machine}} was closed while this response was in progress.",

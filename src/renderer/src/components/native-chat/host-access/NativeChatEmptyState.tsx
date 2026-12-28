@@ -5,8 +5,10 @@ import { cn } from '@/lib/class-names'
 import { hostCopyMessageText } from '@/lib/host-copy/host-copy-text'
 import { useScrollEdgeFades } from '@/lib/list-interaction/use-scroll-edge-fades'
 import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
+import { isChatOnlyAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { NATIVE_CHAT_EMPTY_STATE_COPY } from '../../../../../shared/native-chat/native-chat-empty-state'
 import type { NativeChatSession } from '../../../../../shared/native-chat/native-chat-types'
+import { nativeChatChatOnlyHint } from '../composer/controls/native-chat-chat-only-hint'
 import './native-chat-empty-state.css'
 
 /** Who an empty chat introduces in the agent's place, e.g. a bot. */
@@ -29,7 +31,7 @@ export function NativeChatEmptyState({
   persona?: NativeChatPersona | null
   /** Structured reads retry automatically; show a loading failure without directing users back to a terminal. */
   retrying?: boolean
-  /** Progress the chat is waiting on before it can start, e.g. its workspace being created. */
+  /** What to know before the chat starts, e.g. that its workspace is still being created. */
   status?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
@@ -159,11 +161,13 @@ function emptyStateCopy(
           NATIVE_CHAT_EMPTY_STATE_COPY.empty.title,
           { value0: agentName }
         ),
-        subtitle: t(
-          'components.native-chat.state.empty.subtitle',
-          NATIVE_CHAT_EMPTY_STATE_COPY.empty.subtitle,
-          { value0: agentName }
-        )
+        subtitle: isChatOnlyAgent(agent)
+          ? nativeChatChatOnlyHint(t)
+          : t(
+              'components.native-chat.state.empty.subtitle',
+              NATIVE_CHAT_EMPTY_STATE_COPY.empty.subtitle,
+              { value0: agentName }
+            )
       }
     }
   }

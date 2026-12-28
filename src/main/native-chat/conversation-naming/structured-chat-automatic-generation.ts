@@ -1,3 +1,4 @@
+import { chatMessagesStayWithAgent } from '#shared/agent-session/capabilities/private-chat-agents'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import {
   DEFAULT_SOURCE_CONTROL_ACTION_COMMAND_TEMPLATES,
@@ -38,6 +39,7 @@ export function keepsAutomaticGeneration(
   record: Pick<AgentSessionRecord, 'provider' | 'location'>
 ): boolean {
   if (
+    chatMessagesStayWithAgent(record.provider) ||
     record.location.wslDistro !== null ||
     record.location.executionHostId !== LOCAL_EXECUTION_HOST_ID
   ) {

@@ -34,6 +34,8 @@ function hostStatusText(presentation: AgentSessionHostStatusPresentation, t: Tra
       return t('components.native-chat.notices.antigravityOutdated', HOST_STATUS_COPY[presentation])
     case 'dsh-sandbox-kept':
       return t('components.native-chat.notices.dshSandboxKept', HOST_STATUS_COPY[presentation])
+    case 'ollama-remote':
+      return t('components.native-chat.notices.ollamaRemote', HOST_STATUS_COPY[presentation])
   }
 }
 

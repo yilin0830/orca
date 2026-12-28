@@ -8,6 +8,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
+import { isChatOnlyAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { nativeChatSendShortcut } from '../../../../../../shared/native-chat/input/composer/native-chat-send-shortcut'
 import type { NativeChatFollowUpBehavior } from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import type {
@@ -22,6 +23,7 @@ import {
 import { NativeChatSessionOptionPickers } from '../../session/options/controls/NativeChatSessionOptionPickers'
 import type { NativeChatHarnessSwitchControl } from '../../session/options/structured/use-native-chat-harness-switch'
 import { NativeChatComposerPermissionPicker } from '../../session/options/controls/NativeChatPermissionModePicker'
+import { NativeChatComposerChatOnlyNote } from './NativeChatComposerChatOnlyNote'
 import { NativeChatComposerGoalChip } from './NativeChatComposerGoalChip'
 import { NativeChatComposerPrimaryButton } from './NativeChatComposerPrimaryButton'
 import { NativeChatAttachButton } from './NativeChatAttachButton'
@@ -240,7 +242,9 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     {
       id: 'permissions',
       priority: 5,
-      content: (
+      content: isChatOnlyAgent(harnessSwitch?.pendingSwitch?.agent ?? agent) ? (
+        <NativeChatComposerChatOnlyNote />
+      ) : (
         <NativeChatComposerPermissionPicker
           surface={sessionOptionsSurface}
           snapshot={sessionOptionsSnapshot}

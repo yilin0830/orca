@@ -1,11 +1,12 @@
 import type { AgentJournalMessageItem } from '../../agent-session/journal/agent-session-journal-types'
 import type { AgentJournalTurnLifecycle } from '../../agent-session/journal/agent-journal-turn-lifecycle'
+import { chatMessagesStayWithAgent } from '../../agent-session/capabilities/private-chat-agents'
 
 const NATIVE_PROMPT_SUGGESTION_PROVIDERS: ReadonlySet<string> = new Set(['claude', 'codex'])
 
 /** Sidecar suggestions only serve providers without native prediction support. */
 export function providerUsesSidecarPromptSuggestions(provider: string): boolean {
-  return !NATIVE_PROMPT_SUGGESTION_PROVIDERS.has(provider)
+  return !NATIVE_PROMPT_SUGGESTION_PROVIDERS.has(provider) && !chatMessagesStayWithAgent(provider)
 }
 
 export function extractUserMessagePlainText(message: AgentJournalMessageItem): string {

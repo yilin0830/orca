@@ -14,16 +14,24 @@ import type { InitializeResponse } from '../../generated/acp-protocol.generated'
 import type { AcpSessionStarted } from '../../protocol/acp-session-setup'
 import type { AcpStructuredLaunch } from '../../launch/acp-structured-launch-resolution'
 
-/** Warning rows a started chat writes: history it lost, settings its saved session kept, and an
- *  agent too old to report back. */
+/** Warning rows a started chat writes: history it lost, settings its saved session kept, where its
+ *  launch sends messages, and an agent too old to report back. */
 export async function acpStartWarningRows(
-  { spec, resume, reopenNotice }: Pick<AcpStructuredLaunch, 'spec' | 'resume' | 'reopenNotice'>,
+  {
+    spec,
+    env,
+    resume,
+    reopenNotice
+  }: Pick<AcpStructuredLaunch, 'spec' | 'env' | 'resume' | 'reopenNotice'>,
   takeover: Awaited<ReturnType<typeof acpReopenTakeover>> | null,
   initialized: InitializeResponse,
   started: AcpSessionStarted
 ): Promise<ProviderTimelineEvent[]> {
   const providerSessionId = started.sessionId
-  const notice = started.kind === 'new' ? null : await reopenNotice?.()
+  const notices = [
+    started.kind === 'new' ? null : await reopenNotice?.(),
+    spec.startNotice?.(env)
+  ].filter((notice) => notice != null)
   // Include warning rows missed by earlier failed starts.
   const lost = [...(resume?.lossKeys ?? []), ...(takeover?.replaces ? [takeover.replaces] : [])]
   const agentName = acpAgentName(spec.agent)
@@ -31,7 +39,7 @@ export async function acpStartWarningRows(
     ...lost.flatMap(({ key, reason }) =>
       acpSessionNotRestoredRow(key, providerSessionId, agentName, reason)
     ),
-    ...(notice ? [hostStatusRow(notice, notice, providerSessionId)] : []),
+    ...notices.map((notice) => hostStatusRow(notice, notice, providerSessionId)),
     ...outdatedAgentRows(spec.dialect, initialized.agentInfo?.version, providerSessionId)
   ]
 }

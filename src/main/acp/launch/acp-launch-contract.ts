@@ -1,5 +1,6 @@
 import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import type { AgentSessionHostStatusPresentation } from '#shared/agent-session/view/agent-session-host-status-rows'
 import type { AcpHistoryTurnIdentity } from '../history/acp-history-replay'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
 import type { AcpAccountBinding } from './acp-account-binding'
@@ -134,6 +135,8 @@ export type AcpKeptLaunch = 'running' | 'only'
 export type AcpLaunchSpec = AcpToolFreeStore & {
   agent: TuiAgent
   command: string
+  /** Orca's own CLI is the chat server, so it always resolves; `presentOnHost` says whether it has anything to serve. */
+  orcaCliServer?: { presentOnHost(env: Readonly<Record<string, string>>): Promise<boolean> }
   /** The terminal agent's Command setting may name a different program than this chat server. */
   ignoreAgentCommandSetting?: true
   /** Drops Command setting arguments only the terminal agent takes. */
@@ -182,6 +185,8 @@ export type AcpLaunchSpec = AcpToolFreeStore & {
     antigravityChatAuth?: AntigravityChatAuthConfig,
     launchEnv?: Readonly<Record<string, string>>
   ): string[]
+  /** The warning this launch's chats open with. */
+  startNotice?(env: Readonly<Record<string, string>>): AgentSessionHostStatusPresentation | null
   dialect: AcpDialect
   /** Dialect override when a host-home launch runs under a saved auth method. */
   dialectForAuth?(auth?: AntigravityChatAuthConfig): AcpDialect

@@ -1,5 +1,5 @@
 // Orca-data storage entries for per-chat file cleanup: chat-scratch, agy-sessions, acp-instructions,
-// hand-off snapshots, and rewind checkpoints.
+// Ollama conversations, hand-off snapshots, and rewind checkpoints.
 
 import type { Dirent } from 'node:fs'
 import { lstat, readdir, rm } from 'node:fs/promises'
@@ -12,6 +12,7 @@ import {
   deleteAntigravitySessionSlotDir,
   stripAntigravitySessionSlot
 } from '../../antigravity/sessions/antigravity-session-slot-cleanup'
+import { ollamaChatFiles } from '../../ollama/ollama-conversation-files'
 import { removeAgentSessionContextSnapshot } from '../conversation-context/agent-session-context-snapshots'
 import {
   isNativeChatScratchFolderName,
@@ -138,6 +139,12 @@ export function createOrcaDataChatFileEntries(deps: {
           }
           return null
         })
+    },
+    {
+      name: 'ollama-conversations',
+      removeForChat: async (record) => {
+        await Promise.all(ollamaChatFiles(stateDirectory, record).map(remove))
+      }
     },
     {
       name: 'handoff-snapshot',

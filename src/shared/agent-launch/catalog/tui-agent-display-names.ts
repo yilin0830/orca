@@ -49,7 +49,8 @@ const BUILT_IN_DISPLAY_NAMES: Record<BuiltInTuiAgent, string> = {
   openclaw: 'OpenClaw',
   copilot: 'GitHub Copilot',
   grok: 'Grok',
-  jcode: 'Jcode'
+  jcode: 'Jcode',
+  ollama: 'Ollama'
 }
 
 export const TUI_AGENT_DISPLAY_NAMES = agentTable(BUILT_IN_DISPLAY_NAMES, customAcpAgentName)

@@ -2999,7 +2999,8 @@
           "qoder_label": "Qoder CLI",
           "qoder_cn_label": "Qoder CLI China",
           "minimax_code_label": "MiniMax Code",
-          "reasonix_label": "Reasonix"
+          "reasonix_label": "Reasonix",
+          "ollama_label": "Ollama"
         }
       },
       "remotePairingCopy": {
@@ -22579,7 +22580,10 @@
         "uploadNotSent": "보내지 않음: {{host}}에 연결할 수 없습니다.",
         "uploadHostUnreachable": "{{host}}에 연결할 수 없습니다.",
         "uploadIncomplete": "{{name}} 업로드를 완료하지 못했습니다. {{reason}}",
-        "searchBotChats": "채팅 검색"
+        "searchBotChats": "채팅 검색",
+        "chatOnly": "채팅 전용",
+        "chatOnlyHint": "이 모델은 파일을 열거나 명령을 실행하거나 도구를 사용할 수 없습니다. 보낸 내용만 볼 수 있습니다.",
+        "chatOnlyPlaceholder": "무엇이든 물어보세요"
       },
       "tool": {
         "result": "결과",
@@ -23000,7 +23004,8 @@
         "permissionNextMessage": "{{mode}}은(는) 다음 메시지부터 적용됩니다. 지금 적용하려면 이 응답을 중지하세요.",
         "permissionOwnNextMessage": "{{agent}} 설정은 다음 메시지부터 적용됩니다. 지금 적용하려면 이 응답을 중지하세요.",
         "codexModelRerouted": "Codex가 모델을 전환했습니다: {{from}} → {{to}}.",
-        "dshSandboxKept": "이 채팅은 DeepSeek Harness 샌드박스가 켜진 상태로 저장되었으므로 명령과 파일 변경이 샌드박스에서 시작됩니다. 전체 액세스 모드에서는 Orca가 샌드박스 밖에서 실행하는 요청을 자동으로 승인합니다. 샌드박스 없이 작업하려면 새 채팅을 시작하세요."
+        "dshSandboxKept": "이 채팅은 DeepSeek Harness 샌드박스가 켜진 상태로 저장되었으므로 명령과 파일 변경이 샌드박스에서 시작됩니다. 전체 액세스 모드에서는 Orca가 샌드박스 밖에서 실행하는 요청을 자동으로 승인합니다. 샌드박스 없이 작업하려면 새 채팅을 시작하세요.",
+        "ollamaRemote": "OLLAMA_HOST가 다른 컴퓨터의 Ollama 서버를 가리키므로 이 채팅의 메시지는 이 컴퓨터 밖으로 전송됩니다."
       },
       "providerFrame": {
         "byteCount_one": "{{count}}바이트",

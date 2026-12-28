@@ -5344,7 +5344,8 @@
           "qoder_cn_label": "Qoder CLI China",
           "jcode_label": "Jcode",
           "minimax_code_label": "MiniMax Code",
-          "reasonix_label": "Reasonix"
+          "reasonix_label": "Reasonix",
+          "ollama_label": "Ollama"
         }
       },
       "remotePairingCopy": {
@@ -24493,7 +24494,8 @@
         "automaticSwitchOnwardMoved": "{{from}} está desconectado. Alternado para {{to}}",
         "permissionNextMessage": "{{mode}} se aplica a partir da sua próxima mensagem. Interrompa esta resposta para aplicar agora.",
         "permissionOwnNextMessage": "As configurações de {{agent}} se aplicam a partir da sua próxima mensagem. Interrompa esta resposta para aplicá-las agora.",
-        "codexModelRerouted": "O Codex trocou de modelo: {{from}} → {{to}}."
+        "codexModelRerouted": "O Codex trocou de modelo: {{from}} → {{to}}.",
+        "ollamaRemote": "As mensagens deste chat saem desta máquina, porque OLLAMA_HOST aponta para um servidor Ollama em outra."
       },
       "composer": {
         "planMode": "Planejar",
@@ -24688,7 +24690,10 @@
         "uploadNotSent": "Não enviada: não é possível acessar {{host}}.",
         "uploadHostUnreachable": "Não é possível acessar {{host}}.",
         "uploadIncomplete": "O upload de {{name}} não foi concluído. {{reason}}",
-        "searchBotChats": "Buscar chats"
+        "searchBotChats": "Buscar chats",
+        "chatOnly": "Somente chat",
+        "chatOnlyHint": "Este modelo não pode abrir arquivos, executar comandos nem usar ferramentas. Ele só vê o que você envia.",
+        "chatOnlyPlaceholder": "Pergunte qualquer coisa"
       },
       "tool": {
         "exitCode": "saída {{value0}}",

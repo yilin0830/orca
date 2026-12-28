@@ -3713,7 +3713,8 @@
           "qoder_cn_label": "Qoder CLI China",
           "jcode_label": "Jcode",
           "minimax_code_label": "MiniMax Code",
-          "reasonix_label": "Reasonix"
+          "reasonix_label": "Reasonix",
+          "ollama_label": "Ollama"
         }
       },
       "remotePairingCopy": {
@@ -23478,7 +23479,10 @@
         "uploadNotSent": "Non envoyé : impossible de joindre {{host}}.",
         "uploadHostUnreachable": "Impossible de joindre {{host}}.",
         "uploadIncomplete": "Le téléversement de {{name}} n’a pas abouti. {{reason}}",
-        "searchBotChats": "Rechercher un chat"
+        "searchBotChats": "Rechercher un chat",
+        "chatOnly": "Chat uniquement",
+        "chatOnlyHint": "Ce modèle ne peut pas ouvrir de fichiers, exécuter de commandes ni utiliser d’outils. Il ne voit que ce que vous envoyez.",
+        "chatOnlyPlaceholder": "Posez votre question"
       },
       "tool": {
         "result": "Résultat",
@@ -23924,7 +23928,8 @@
         "automaticSwitchOnwardMoved": "{{from}} est déconnecté. Basculé sur {{to}}",
         "permissionNextMessage": "{{mode}} s’appliquera à partir de votre prochain message. Arrêtez cette réponse pour l’appliquer maintenant.",
         "permissionOwnNextMessage": "Les paramètres de {{agent}} s’appliqueront à partir de votre prochain message. Arrêtez cette réponse pour les appliquer maintenant.",
-        "codexModelRerouted": "Codex a changé de modèle : {{from}} → {{to}}."
+        "codexModelRerouted": "Codex a changé de modèle : {{from}} → {{to}}.",
+        "ollamaRemote": "Les messages de ce chat quittent cette machine, car OLLAMA_HOST pointe vers un serveur Ollama situé sur une autre."
       },
       "providerFrame": {
         "byteCount_one": "{{count}} octet",
