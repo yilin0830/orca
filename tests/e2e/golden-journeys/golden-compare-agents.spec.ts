@@ -28,6 +28,8 @@ exec cat
       { mode: 0o755 }
     )
   }
+  // Only its presence matters: nothing may send it a prompt.
+  fs.writeFileSync(path.join(dir, 'ollama'), '#!/bin/sh\nexit 1\n', { mode: 0o755 })
   // System tools only, so an agent installed on this machine can never be offered or launched.
   const launchPath = [dir, '/usr/bin', '/bin', '/usr/sbin', '/sbin'].join(path.delimiter)
   return { dir, launchPath }
@@ -84,7 +86,10 @@ test('compares agents from one commit, survives a restart, and keeps one @golden
   const repoPath = createSeededTestRepo({ publishPath: false })
   installCheckoutHook(repoPath)
   const agents = createFakeAgents()
-  const session = createRestartSession(testInfo, { PATH: agents.launchPath })
+  const session = createRestartSession(testInfo, {
+    PATH: agents.launchPath,
+    OLLAMA_HOST: '127.0.0.1:1'
+  })
   let app: Awaited<ReturnType<typeof session.launch>>['app'] | undefined
   try {
     const first = await session.launch()
@@ -95,7 +100,16 @@ test('compares agents from one commit, survives a restart, and keeps one @golden
 
     await openSidebarWorkspaceComposer(first.page)
     const composer = first.page.getByRole('dialog', { name: /Create/ })
+    const picker = composer.locator('[data-agent-launch-picker-trigger]').first()
+    const offered = (name: string) => first.page.getByRole('tab', { name, exact: true })
+    await picker.click(WAIT)
+    await expect(offered('Ollama')).toBeVisible(WAIT)
+    await first.page.keyboard.press('Escape')
     await composer.getByRole('switch', { name: 'Compare' }).click(WAIT)
+    await picker.click()
+    await expect(offered('Codex')).toBeVisible(WAIT)
+    await expect(offered('Ollama')).toHaveCount(0)
+    await first.page.keyboard.press('Escape')
     await composer.getByRole('button', { name: 'Add agent' }).click()
     await composer.getByPlaceholder(/Type a name/i).fill('trial')
     await composer.getByLabel('Prompt').fill('List three words')

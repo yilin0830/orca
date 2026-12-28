@@ -1,4 +1,4 @@
-import React, { useId } from 'react'
+import React, { useId, useMemo } from 'react'
 import { Plus, X } from 'lucide-react'
 import {
   ComposerAgentPicker,
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { SwitchIndicator } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
+import { isChatOnlyAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type { ComposerComparison } from './use-composer-comparison'
 
 export function ComposerComparisonSwitch({
@@ -44,6 +45,7 @@ export function ComposerComparisonSwitch({
 export function ComposerComparisonFields({
   comparison,
   onSubmit,
+  agentSurfaceRows,
   ...picker
 }: Omit<ComposerAgentPickerProps, 'agent' | 'value' | 'cli' | 'onPick'> & {
   comparison: ComposerComparison
@@ -52,6 +54,20 @@ export function ComposerComparisonFields({
   const t = useTranslate()
   const promptId = useId()
   const { addRun, removeRun } = comparison
+  // A chat-only agent changes no files, and the prompt would leave before its chat could warn where.
+  const comparableRows = useMemo(
+    () =>
+      agentSurfaceRows?.model.state === 'settled'
+        ? {
+            ...agentSurfaceRows,
+            model: {
+              ...agentSurfaceRows.model,
+              rows: agentSurfaceRows.model.rows.filter((row) => !isChatOnlyAgent(row.agent))
+            }
+          }
+        : agentSurfaceRows,
+    [agentSurfaceRows]
+  )
   return (
     <div className="space-y-3">
       <div className="space-y-1.5">
@@ -60,6 +76,7 @@ export function ComposerComparisonFields({
             <div className="min-w-0 flex-1">
               <ComposerAgentPicker
                 {...picker}
+                agentSurfaceRows={comparableRows}
                 agent={run.agent}
                 value={run.draft}
                 cli={run.selection.cli}
