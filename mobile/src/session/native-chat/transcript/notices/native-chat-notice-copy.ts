@@ -64,6 +64,10 @@ export function nativeChatHostStatusCopy(t: Translate) {
     'dsh-sandbox-kept': t(
       'chat.hostStatus.dshSandboxKept',
       'This chat was saved with the DeepSeek Harness sandbox on, so commands and file changes start in the sandbox. With Full access, Orca automatically approves requests to run outside it. To work without the sandbox, start a new chat.'
+    ),
+    'ollama-remote': t(
+      'chat.hostStatus.ollamaRemote',
+      'Messages in this chat leave this machine, because OLLAMA_HOST points to an Ollama server on another one.'
     )
   }
 }

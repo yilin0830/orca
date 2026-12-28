@@ -541,6 +541,7 @@
       "continuedInNewHome": "Yeni bir ana sohbette devam edildi.",
       "antigravityOutdated": "Antigravity CLI sürümünüz 1.5.15'ten eski. Bu sohbet boşta kaldığında arka plandaki bir alt aracı durdurulabilir ve biten bir arka plan komutu bir sonraki mesajınıza kadar görünmeyebilir. \"agy update\" komutunu çalıştırın, ardından yeni bir sohbet başlatın.",
       "dshSandboxKept": "Bu sohbet, DeepSeek Harness korumalı ortamı açıkken kaydedildi; bu nedenle komutlar ve dosya değişiklikleri korumalı ortamda başlar. Tam erişimde Orca, dışarıda çalıştırma isteklerini otomatik olarak onaylar. Korumalı ortam olmadan çalışmak için yeni bir sohbet başlatın.",
+      "ollamaRemote": "OLLAMA_HOST başka bir makinedeki Ollama sunucusunu gösterdiği için bu sohbetteki mesajlar bu makineden çıkar.",
       "antigravityUpdated": "Antigravity CLI güncellendi. Yeni sürümü kullanmak için yeni bir sohbet başlatın.",
       "historyItemTooLarge": "Sohbetin bu bölümü gösterilemeyecek kadar büyüktü.",
       "historyRepaired": "Bu sohbetin geçmişinin bir bölümü yüklenemedi."
