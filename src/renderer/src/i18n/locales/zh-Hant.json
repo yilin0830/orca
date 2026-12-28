@@ -23210,7 +23210,8 @@
         "useOwnSettings": "使用此代理程式自己的設定",
         "saveError": "無法變更權限。請再試一次。",
         "overridePrecedence": "個別代理程式的權限可以覆寫此開關。",
-        "ownSettingsDescription": "關閉時會使用各代理程式自己的設定。個別代理程式的權限可以覆寫此開關。"
+        "ownSettingsDescription": "關閉時會使用各代理程式自己的設定。個別代理程式的權限可以覆寫此開關。",
+        "askDescription": "關閉時，代理程式在執行命令或編輯檔案前會先詢問。Orca 無法設為先詢問的代理程式會使用自己的設定。個別代理程式的權限可以覆寫此開關。"
       },
       "agentStep": {
         "worksInChat": "可在聊天介面中使用",

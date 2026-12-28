@@ -23232,7 +23232,8 @@
         "useOwnSettings": "Use own settings",
         "saveError": "Could not change permissions. Try again.",
         "overridePrecedence": "Individual agent permissions can override this switch.",
-        "ownSettingsDescription": "Off uses each agent’s own settings. Individual agent permissions can override this switch."
+        "ownSettingsDescription": "Off uses each agent’s own settings. Individual agent permissions can override this switch.",
+        "askDescription": "Off makes agents ask before running commands or editing files. An agent that Orca cannot set to ask uses its own settings. Individual agent permissions can override this switch."
       },
       "agentStep": {
         "worksInChat": "Works in Chat UI",

@@ -17,7 +17,7 @@ export type AgentPermissionSeed = {
 export function isUntouchedAgentPermission(settings: AgentPermissionGlobalSettings): boolean {
   return (
     hasTypedAgentPermission(settings) &&
-    settings.agentPermissionDefault === 'full-access' &&
+    (settings.agentPermissionUntouched ?? settings.agentPermissionDefault === 'full-access') &&
     Object.keys(settings.agentPermissionOverrides ?? {}).length === 0
   )
 }
