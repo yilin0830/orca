@@ -1,7 +1,5 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { BOT_TOOL_NAME_PATTERN, BotToolUrl } from '../../../../../shared/bot-tools'
-import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -11,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import { BotToolArgumentRows } from './BotToolArgumentRows'
 import { BotToolSecretRows } from './BotToolSecretRows'
 import type { BotToolDraft } from '../../../../../shared/bots/tools/bot-tool-draft'
 
@@ -128,48 +127,7 @@ export function BotToolDetailsFields({
           </div>
           <div className="space-y-2">
             <Label>{t('settings.bots.tools.details.args', 'Arguments')}</Label>
-            {draft.args.map((arg, index) => (
-              <div key={arg.id} className="flex gap-2">
-                <Input
-                  variant="code"
-                  className="min-w-0 flex-1"
-                  aria-label={t('settings.bots.tools.details.argumentLabel', 'Argument {{index}}', {
-                    index: index + 1
-                  })}
-                  value={arg.value}
-                  onChange={(event) =>
-                    patch({
-                      args: draft.args.map((value, i) =>
-                        i === index ? { ...value, value: event.target.value } : value
-                      )
-                    })
-                  }
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  aria-label={t(
-                    'settings.bots.tools.details.removeArgumentLabel',
-                    'Remove argument {{index}}',
-                    { index: index + 1 }
-                  )}
-                  onClick={() => patch({ args: draft.args.filter((_, i) => i !== index) })}
-                >
-                  {t('settings.bots.tools.details.remove', 'Remove')}
-                </Button>
-              </div>
-            ))}
-            <Button
-              type="button"
-              variant="link"
-              size="inlineText"
-              onClick={() =>
-                patch({ args: [...draft.args, { id: createBrowserUuid(), value: '' }] })
-              }
-            >
-              {t('settings.bots.tools.details.addArg', '+ Add argument')}
-            </Button>
+            <BotToolArgumentRows rows={draft.args} onChange={(args) => patch({ args })} />
             <p hidden={!forBot} className="text-xs text-muted-foreground">
               {t(
                 'settings.bots.tools.details.argsHint',

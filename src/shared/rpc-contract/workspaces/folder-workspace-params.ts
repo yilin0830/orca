@@ -4,7 +4,7 @@ import { WorkspaceLinkedItemSchema } from '../../workspace-attachments/workspace
 import { WorkspaceAttachmentsSchema } from '../../workspace-attachments/workspace-attachment-schema'
 import { TaskSourceContextSchema } from '../../work-items/task-source-context-schema'
 import { isWorkspaceLinkedItemSourceContextMatch } from '../../workspace-attachments/workspace-linked-item-source-context'
-import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
+import { OptionalTuiAgent } from './worktree-query-params'
 import { OptionalFiniteNumber, OptionalString, requiredString } from '../rpc-param-primitives'
 import {
   DiffCommentDeliverySnapshotSchema,
@@ -24,7 +24,7 @@ export const FolderWorkspaceHookCreateShape = {
   startupEnv: lazyZodSchema(() => z.record(z.string(), z.string()).optional()),
   startupLaunchConfig: sleepingAgentLaunchConfigSchema,
   startupCommandDelivery: lazyZodSchema(() => z.enum(['fast', 'shell-ready']).optional()),
-  startupAgent: lazyZodSchema(() => z.string().refine(isTuiAgent).optional()),
+  startupAgent: OptionalTuiAgent,
   startupPrompt: OptionalString,
   startupDraft: OptionalString,
   startupAgentArgs: lazyZodSchema(() => AgentArgs.optional()),
@@ -75,7 +75,7 @@ export const FolderWorkspaceCreate = lazyZodSchema(() =>
       linkedItems: WorkspaceAttachmentsSchema.optional(),
 
       linkedTaskSourceContext: TaskSourceContextSchema.nullable().optional(),
-      createdWithAgent: z.string().refine(isTuiAgent).optional(),
+      createdWithAgent: OptionalTuiAgent,
       pendingFirstAgentMessageRename: z.boolean().optional()
     })
     .superRefine(assertLinkedTaskSourceContextMatch)
@@ -105,7 +105,7 @@ export const FolderWorkspaceUpdate = lazyZodSchema(() =>
         sortOrder: OptionalFiniteNumber,
         manualOrder: OptionalFiniteNumber,
         workspaceStatus: OptionalString,
-        createdWithAgent: z.string().refine(isTuiAgent).optional(),
+        createdWithAgent: OptionalTuiAgent,
         pendingFirstAgentMessageRename: z.boolean().optional(),
         firstAgentMessageRenameError: z.string().nullable().optional(),
         lastActivityAt: OptionalFiniteNumber,

@@ -1,5 +1,6 @@
 import type { AgentType } from '../contracts/agent-status-types'
 import type { TerminalAgent } from '../identity/terminal-agent'
+import { isCustomAcpAgentId } from '../../agent-launch/catalog/custom-acp-agent'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 
 const ICONABLE_AGENT_TYPES: Record<TerminalAgent, true> = {
@@ -62,6 +63,9 @@ export function agentTypeToIconAgent(
   }
   if (agentType === 'dsb') {
     return 'dsb'
+  }
+  if (isCustomAcpAgentId(agentType)) {
+    return agentType
   }
   return isTuiAgent(agentType) && Object.hasOwn(ICONABLE_AGENT_TYPES, agentType) ? agentType : null
 }

@@ -36936,5 +36936,39 @@
       "newFolderGone": "{{path}} 处已没有新文件夹",
       "switchBack": "要在旧文件夹中继续使用 {{branch}}，请在没有其他文件夹使用它时，在旧文件夹中运行“git switch {{branch}}”"
     }
+  },
+  "agents": {
+    "custom": {
+      "editTitle": "编辑智能体",
+      "addTitle": "添加智能体",
+      "trust": "Orca 会以你的账号权限在这台计算机上运行此命令，请只添加你信任的智能体",
+      "name": "名称",
+      "command": "命令",
+      "commandHint": "PATH 上的程序，或它的完整路径。每个参数各占一行",
+      "arguments": "参数",
+      "environment": "环境变量",
+      "permissions": "新聊天开始时会先询问，Orca 会显示智能体请求的每一项权限。不请求权限的智能体会直接操作，不会询问",
+      "programChanged": "用之前的命令或参数开始的聊天无法以新设置继续，保存后请开始新聊天",
+      "cancel": "取消",
+      "save": "保存更改",
+      "add": "添加智能体",
+      "removeTitle": "要移除 {{name}} 吗？",
+      "removeDescription": "会删除它的命令和已保存的环境变量。你仍可阅读它的聊天，但无法继续",
+      "remove": "移除",
+      "editNamed": "编辑 {{name}}",
+      "edit": "编辑",
+      "removeNamed": "移除 {{name}}",
+      "enableNamed": "在新聊天中提供 {{name}}",
+      "title": "自定义智能体",
+      "description": "与这台计算机上任何支持 Agent Client Protocol (ACP) 的智能体聊天",
+      "searchCustom": "自定义",
+      "searchAdd": "添加智能体",
+      "secretsUnavailable": "这台计算机目前无法加密保存的值，因此未保存此智能体。请移除它的环境变量，或解锁系统钥匙串",
+      "tooMany": "请先移除一个智能体再添加",
+      "notFound": "此智能体已被移除",
+      "saveFailed": "无法保存此智能体",
+      "chatOnly": "{{agent}} 只能在聊天中运行，而此工作区目前无法打开聊天",
+      "commandMissing": "Orca 找不到此命令。请检查名称，或输入完整路径"
+    }
   }
 }

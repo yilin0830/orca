@@ -64,7 +64,9 @@ export function useHarnessSwitcherEntries(
     () => resolveHarnessSwitcherScope(harnessSwitch.worktreeId, remoteEnvId, worktreeTarget),
     [harnessSwitch.worktreeId, remoteEnvId, worktreeTarget]
   )
-  const observation = useAgentMenuObservation(menuTarget, true, detectionTarget)
+  const observation = useAgentMenuObservation(menuTarget, true, detectionTarget, {
+    offerCustomAgents: true
+  })
   const blocked = Boolean(harnessSwitch.unavailable)
   // Terminal-only agents (and locked-out agents when blocked) are dropped before inventory so they start no catalog reads.
   const chatModel = useMemo(

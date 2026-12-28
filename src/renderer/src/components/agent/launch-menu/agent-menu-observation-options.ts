@@ -5,6 +5,8 @@ export type AgentMenuObservationOptions = {
   /** Even when the default surface is terminal, include installed chat-only agents (no CLI) and say
    *  which CLIs are too old to chat. */
   includeChatOnlyInstalled?: boolean
+  /** The picker opens chats, which is all a user-defined agent has. */
+  offerCustomAgents?: boolean
   /** The picker offers a terminal, the act that starts a stopped WSL distro. */
   terminalOffered?: boolean
   /** The tab group whose launch surface this is; its observed hosts survive a layout remount. */

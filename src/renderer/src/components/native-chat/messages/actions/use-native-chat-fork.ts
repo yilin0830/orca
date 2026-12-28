@@ -19,7 +19,7 @@ import type {
 } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionOptionsResult } from '../../../../../../shared/agent-session/options/protocol/agent-session-options-result'
 import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
-import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { isTuiOrCustomAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   nativeChatForkInventory,
@@ -117,7 +117,7 @@ export function useNativeChatFork(input: {
       side?: NativeChatSideChatRequest
     ): Promise<NativeChatForkOutcome | undefined> => {
       const { agent, sessionId, tabId, target, worktreeId } = latest.current
-      if (inFlight.current || readPending() !== null || !worktreeId || !isTuiAgent(agent)) {
+      if (inFlight.current || readPending() !== null || !worktreeId || !isTuiOrCustomAgent(agent)) {
         return Promise.resolve(undefined)
       }
       inFlight.current = true
@@ -210,7 +210,7 @@ export function useNativeChatFork(input: {
   )
   return useMemo(
     () =>
-      supportKind === 'none' || !input.worktreeId || !isTuiAgent(input.agent)
+      supportKind === 'none' || !input.worktreeId || !isTuiOrCustomAgent(input.agent)
         ? undefined
         : {
             ...rowAction,

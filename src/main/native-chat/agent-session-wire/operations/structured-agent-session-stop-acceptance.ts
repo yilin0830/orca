@@ -8,7 +8,7 @@ import {
   type AgentSessionWireRefusal
 } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type { AgentSessionCancelResult } from '../../../../shared/agent-session/agent-session-wire'
-import { TUI_AGENT_DISPLAY_NAMES } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
+import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { AGENT_SESSION_WRITE_NOTICE_COPY } from '../../../../shared/agent-session/failures/agent-session-write-notice-copy'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { CommandReceiptExistsError } from '../../agent-session-journal/writing/command-receipt-transaction'
@@ -50,10 +50,11 @@ export function stopFailedRefusal(
   ctx: Pick<AgentSessionTurnContext, 'agent'>
 ): AgentSessionWireRefusal {
   const agent = isTuiAgent(ctx.agent) ? ctx.agent : undefined
+  const agentName = tuiAgentDisplayName(ctx.agent)
   const words = agentSessionFailureSentence(
     { kind: 'stopFailed' },
     'row',
-    agent ? { agentName: TUI_AGENT_DISPLAY_NAMES[agent] } : {}
+    agentName ? { agentName } : {}
   )
   return refuse(
     'agent_session_operation_invalid',

@@ -3,6 +3,10 @@ import {
   decodeAgentSessionAgentsResult,
   type AgentSessionRegisteredAgent
 } from '../../../../../shared/agent-session/agent-discovery/agent-session-registered-agents'
+import {
+  isCustomAcpAgentId,
+  rememberCustomAcpAgentNames
+} from '#shared/agent-launch/catalog/custom-acp-agent'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { STRUCTURED_AGENT_SESSION_REGISTERED_AGENTS_RUNTIME_CAPABILITY } from '../../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import {
@@ -36,6 +40,12 @@ let version = 0
 function publish(): void {
   version += 1
   listeners.notify()
+}
+
+/** Labels read these names, so readers of the lists draw again. */
+export function learnCustomAgentNames(agents: readonly { id: string; name?: string }[]): void {
+  rememberCustomAcpAgentNames(agents)
+  publish()
 }
 
 /** Changes whenever any host's list does; a React snapshot for `subscribeHostStructuredAgents`. */
@@ -95,12 +105,34 @@ export function loadHostStructuredAgents(
   hostCapabilities: readonly string[] | null | undefined,
   runtimeId: string | null
 ): Promise<void> {
-  const host = parseExecutionHostId(executionHostId)
+  return !hostCapabilities?.includes(
+    STRUCTURED_AGENT_SESSION_REGISTERED_AGENTS_RUNTIME_CAPABILITY
+  ) || entries.get(executionHostId)?.runtimeId === runtimeId
+    ? Promise.resolve()
+    : readHostAgents(executionHostId, runtimeId)
+}
+
+/** The user can define or turn off agents while the host runs, which its health stream shows first. */
+export function relistChangedCustomAgents(
+  executionHostId: string,
+  runtimeId: string | null,
+  offered: Iterable<string>
+): void {
+  const entry = entries.get(executionHostId)
+  const listed = entry?.agents.map(({ agent }) => agent).filter(isCustomAcpAgentId)
+  const now = [...offered].filter(isCustomAcpAgentId)
   if (
-    (host?.kind !== 'local' && host?.kind !== 'runtime') ||
-    !hostCapabilities?.includes(STRUCTURED_AGENT_SESSION_REGISTERED_AGENTS_RUNTIME_CAPABILITY) ||
-    entries.get(executionHostId)?.runtimeId === runtimeId
+    listed &&
+    entry?.runtimeId === runtimeId &&
+    (listed.length !== now.length || now.some((agent) => !listed.includes(agent)))
   ) {
+    void readHostAgents(executionHostId, runtimeId)
+  }
+}
+
+function readHostAgents(executionHostId: string, runtimeId: string | null): Promise<void> {
+  const host = parseExecutionHostId(executionHostId)
+  if (host?.kind !== 'local' && host?.kind !== 'runtime') {
     return Promise.resolve()
   }
   const key = hostRuntimeKey(executionHostId, runtimeId)
@@ -129,6 +161,7 @@ export function loadHostStructuredAgents(
         throw new Error('Invalid registered-agent response')
       }
       failed.delete(key)
+      rememberCustomAcpAgentNames(agents.map(({ agent, name }) => ({ id: agent, name })))
       entries.set(executionHostId, { runtimeId, agents })
       publish()
     })

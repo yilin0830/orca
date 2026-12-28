@@ -9,6 +9,7 @@ import type { GlobalSettings } from '../../../../shared/settings/global-settings
 import { onManagedRuntimeReleasesChanged } from '../../../node-runtime/managed-runtime-installation'
 import { onAgentsRefreshedOnHost } from '../../../preflight/agents-refreshed-on-host'
 import { ACP_LAUNCH_SPECS } from '../../../agent-acp/acp-launch-registry'
+import { onCustomAcpAgentsChanged } from '../../../custom-acp-agents/custom-acp-agent-store'
 import {
   observeStructuredAgentLaunch,
   resolveHostStructuredAgentLaunchEnvironment,
@@ -16,6 +17,7 @@ import {
   type LaunchEnvironmentSettings
 } from './structured-agent-launch-support'
 import {
+  offeredStructuredAgents,
   STRUCTURED_AGENT_RUNTIME_METADATA,
   structuredAgentRuntimeMetadata
 } from '../installation/structured-agent-runtime-metadata'
@@ -250,15 +252,13 @@ export function installStructuredAgentAvailability(
       .then(() =>
         withCliCommandLookupPass(() =>
           Promise.all(
-            STRUCTURED_AGENT_RUNTIME_METADATA.map(
-              async (agent): Promise<AgentSessionAgentAvailability> => {
-                const [host, chatProgram] = await Promise.all([
-                  observeHostAgent(agent, runtime),
-                  observeChatProgram(agent, runtime)
-                ])
-                return { ...host, chatProgram }
-              }
-            )
+            offeredStructuredAgents().map(async (agent): Promise<AgentSessionAgentAvailability> => {
+              const [host, chatProgram] = await Promise.all([
+                observeHostAgent(agent, runtime),
+                observeChatProgram(agent, runtime)
+              ])
+              return { ...host, chatProgram }
+            })
           )
         )
       )
@@ -277,6 +277,7 @@ export function installStructuredAgentAvailability(
   })
   onAgentsRefreshedOnHost(() => derive(false))
   onManagedRuntimeReleasesChanged(() => derive(false))
+  onCustomAcpAgentsChanged(() => derive(false))
   // A host program's new answer (e.g. agy found incompatible at a chat start) changes its chat program.
   ACP_LAUNCH_SPECS.forEach((spec) => spec.hostBackend?.onSelectionChanged?.(() => derive(false)))
   derive()

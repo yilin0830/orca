@@ -40,10 +40,7 @@ import {
   composeStructuredLaunchRead,
   structuredAgentLaunchSources
 } from '../launch/structured-agent-launch-composition'
-import {
-  STRUCTURED_AGENT_RUNTIME_CATALOG,
-  type StructuredAgentRuntimeCatalogEntry
-} from './structured-agent-runtime-metadata'
+import type { StructuredAgentRuntimeCatalogEntry } from './structured-agent-runtime-metadata'
 import type {
   StructuredAgentAdapterContext,
   StructuredAgentRuntimeAdapter,
@@ -279,7 +276,7 @@ function createAcpAdapter(
   }
 }
 
-function registrationWithAdapter(
+export function structuredAgentRuntimeRegistration(
   entry: StructuredAgentRuntimeCatalogEntry
 ): StructuredAgentRuntimeRegistration {
   // Keep overrides visible through both the metadata and full-registration views.
@@ -294,6 +291,3 @@ function registrationWithAdapter(
       return Object.assign(entry.metadata, { createAdapter: createAcpAdapter(entry.spec) })
   }
 }
-
-export const STRUCTURED_AGENT_RUNTIME_REGISTRATIONS: readonly StructuredAgentRuntimeRegistration[] =
-  STRUCTURED_AGENT_RUNTIME_CATALOG.map(registrationWithAdapter)

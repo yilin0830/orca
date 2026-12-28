@@ -1,7 +1,8 @@
 // Share exhaustive launch-to-telemetry mapping between renderer and main so new agents retain distinct attribution.
 
 import type { AgentKind } from '../../telemetry/schemas/telemetry-property-schemas'
-import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
+import { isCustomAcpAgentId } from '../../agent-launch/catalog/custom-acp-agent'
+import type { BuiltInTuiAgent, TuiAgent } from '../../agent-launch/catalog/tui-agent'
 
 type ConcreteAgentKind = Exclude<AgentKind, 'other'>
 
@@ -53,11 +54,11 @@ const TUI_AGENT_KIND_BY_AGENT = {
   dsh: 'dsh',
   reasonix: 'reasonix',
   jcode: 'jcode'
-} satisfies Record<TuiAgent, ConcreteAgentKind>
+} satisfies Record<BuiltInTuiAgent, ConcreteAgentKind>
 
 // Persisted settings/IPC may contain unknown strings despite the exhaustive type; retain telemetry with other.
 export function tuiAgentToAgentKind(agent: TuiAgent): AgentKind {
-  return TUI_AGENT_KIND_BY_AGENT[agent] ?? 'other'
+  return isCustomAcpAgentId(agent) ? 'other' : (TUI_AGENT_KIND_BY_AGENT[agent] ?? 'other')
 }
 
 // Initial-workspace launches carry only agent_kind; reverse-map it to stamp the tab's launch agent.

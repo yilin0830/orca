@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../catalog/custom-acp-agent'
 import type { TuiAgent } from '../catalog/tui-agent'
 import { isTuiAgent } from '../catalog/tui-agent-config'
 import { filterEnabledTuiAgents, TUI_AGENT_AUTO_PICK_ORDER } from '../catalog/tui-agent-selection'
@@ -85,6 +86,9 @@ function agentListed(
   kept: boolean,
   hasSurface?: boolean
 ): boolean {
+  if (isCustomAcpAgentId(agent)) {
+    return true
+  }
   let launchable = false
   for (const row of rows) {
     if (row.agent !== agent) {
@@ -101,8 +105,9 @@ function agentListed(
 }
 
 /**
- * Unsearched, a menu lists only agents the host launches as it is now or has too old to chat, plus
- * `kept` when it has a launchable row; a query or a host with none ready keeps all rows.
+ * Unsearched, a menu lists only agents the host launches as it is now or has too old to chat, any
+ * the user defined, plus `kept` when it has a launchable row; a query or a host with none ready
+ * keeps all rows.
  */
 export function listAgentMenuRows(
   rows: readonly NewTabAgentMenuRow[],

@@ -1,5 +1,8 @@
 import { ipcMain } from 'electron'
-import { PREFLIGHT_IPC_CHANNELS } from '../../../shared/backend/backend-local-tools-ipc-channels'
+import {
+  CUSTOM_ACP_AGENT_IPC_CHANNELS,
+  PREFLIGHT_IPC_CHANNELS
+} from '../../../shared/backend/backend-local-tools-ipc-channels'
 import type { CodexAccountService } from '../../codex-accounts/service'
 import type { KeybindingService } from '../../keybindings/keybinding-service'
 import type { Store } from '../../persistence/loading-store/store'
@@ -101,6 +104,10 @@ export function registerLazySetupIpcHandlers(
   registerLazyIpcHandleGroup(PREFLIGHT_IPC_CHANNELS, async (ipc) => {
     const { registerPreflightHandlers } = await import('../preflight/preflight')
     registerPreflightHandlers(store, ipc)
+  })
+  registerLazyIpcHandleGroup(CUSTOM_ACP_AGENT_IPC_CHANNELS, async (ipc) => {
+    const { registerCustomAcpAgentHandlers } = await import('../settings/custom-acp-agents')
+    registerCustomAcpAgentHandlers(ipc)
   })
   registerLazyIpcHandleGroup(ONBOARDING_IPC_CHANNELS, async (ipc) => {
     const { registerOnboardingHandlers } = await import('../onboarding')

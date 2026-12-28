@@ -8,6 +8,7 @@ import { setNodeDistMirrorSettingReader } from '../node-runtime/node-dist-mirror
 import { installMainThreadHangWatchdog } from '../hang-watchdog/main-thread-hang-watchdog'
 import { preservePreviousHangDetection } from '../hang-watchdog/previous-hang-detection'
 import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
+import { loadCustomAcpAgents } from '../custom-acp-agents/custom-acp-agent-store'
 import { initializeTeamCapabilities } from '../orca-profiles/cloud-auth/initialize-team-capabilities'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import { prepareFirstRunEducationState } from './profile-startup/onboarding-settlement'
@@ -149,6 +150,7 @@ export async function initializeReadyFoundation(): Promise<void> {
   const profile = ensureActiveOrcaProfile()
   state.activeOrcaProfile = profile
   await initializeTeamCapabilities(getProfileUserDataPath(), profile.profile)
+  await loadCustomAcpAgents()
   // Read durable browser hosting ID before window argv stamps it or renderer and lease ownership diverge.
   await initializeBrowserClientHostId(profile.profileDirectory)
   const userDataPath = getAppEnvironment().getPath('userData')

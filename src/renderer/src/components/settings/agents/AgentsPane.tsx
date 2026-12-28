@@ -51,6 +51,7 @@ import {
   SettingsSwitchRow
 } from '../form-controls/SettingsFormControls'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
+import { CustomAgentsSection } from './custom/CustomAgentsSection'
 import { AgentLaunchSettingsSection } from './launch/AgentLaunchSettingsSection'
 import {
   AgentPermissionsSetting,
@@ -96,6 +97,9 @@ export function AgentsPane({
         hostScope={hostScope}
         renderPermissions={renderAgentPermissions}
       />
+      {hostScope.target.kind === 'local' && window.api.customAcpAgents ? (
+        <CustomAgentsSection />
+      ) : null}
       <SettingsGroup>
         <SearchableSetting
           className="@container"

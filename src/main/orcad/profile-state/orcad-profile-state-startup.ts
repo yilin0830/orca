@@ -2,6 +2,7 @@ import type { BackendCoreHost } from '../../backend/core-runtime'
 import { createProfileStateStoreForStartup } from '../../persistence/profile-state/startup/profile-state-startup-authority'
 import type { ProfileStateStoreFactoryResult } from '../../persistence/profile-state/startup/profile-state-store-factory'
 import { ensureActiveOrcaProfile } from '../../orca-profiles/profile-index-store'
+import { loadCustomAcpAgents } from '../../custom-acp-agents/custom-acp-agent-store'
 import { initializeTeamCapabilities } from '../../orca-profiles/cloud-auth/initialize-team-capabilities'
 import { initOrcaProfilePaths } from '../../orca-profiles/profile-storage-paths'
 import { initSshHostKeyStoreFile } from '../../ssh/host-keys/ssh-host-key-store'
@@ -64,6 +65,7 @@ export async function createOrcadProfileStateStartup(
   initOrcaProfilePaths()
   const profile = ensureActiveOrcaProfile(userDataPath)
   await initializeTeamCapabilities(userDataPath, profile.profile)
+  await loadCustomAcpAgents()
   await wsl?.beforeDriveAnswers(profile.profile.id)
   // As main does: install the access gate's mapped-drive checks, then seed saved drive answers,
   // before the store loads, so a backend or orcad core gates a WSL-mapped project like main.

@@ -14,14 +14,16 @@ export function acpClientInfo(
 
 /** Shared client identity and protocol error rules derived from an ACP launch spec. */
 export function acpConnectionProtocolOptions(
-  spec: Pick<AcpLaunchSpec, 'clientInfo' | 'dialect'>,
+  spec: Pick<AcpLaunchSpec, 'clientInfo' | 'dialect' | 'initializeTimeoutMs'>,
   fallback: Implementation = ORCA_ACP_CLIENT_INFO
 ): {
   clientInfo: Implementation
   nonAuthServerError?: AcpSessionRuntimeOptions['nonAuthServerError']
+  initializeTimeoutMs?: number
 } {
   return {
     clientInfo: acpClientInfo(spec, fallback),
-    nonAuthServerError: spec.dialect.nonAuthServerError
+    nonAuthServerError: spec.dialect.nonAuthServerError,
+    initializeTimeoutMs: spec.initializeTimeoutMs
   }
 }

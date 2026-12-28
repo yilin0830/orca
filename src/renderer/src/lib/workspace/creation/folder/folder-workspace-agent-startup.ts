@@ -87,7 +87,7 @@ export function buildFolderWorkspaceLinkedStartupPlan(args: {
   settings?: AgentStartupSettings
   linkedWorkItem: LinkedWorkItemSummary
   note: string
-  agentCmdOverrides: Record<string, string> | undefined
+  agentCmdOverrides: Partial<Record<TuiAgent, string>> | undefined
   agentArgs?: string | null
   sessionOptions?: Readonly<Record<string, SessionOptionValue>>
   sessionOptionsOverrideAgentArgs?: boolean
