@@ -12,6 +12,7 @@ import {
   WorktreeCardRuntimeHostMark,
   WorktreeCardSparseBadge
 } from '../identity/worktree-card-header-items'
+import { WorktreeCardComparisonBadge } from '../identity/WorktreeCardComparisonBadge'
 import { WorktreeCardNotificationsMutedBadge } from '../identity/WorktreeCardNotificationsMutedBadge'
 import { WorktreeCardWslBridgeOfflineBadge } from '../identity/WorktreeCardWslBridgeOfflineBadge'
 import { Badge } from '@/components/ui/badge'
@@ -346,6 +347,12 @@ export const CARD_IDENTITY_PARTS = {
       card={card}
       hasHoverDetails={props.hasHoverDetails === true}
       directories={card.worktree.sparseDirectories}
+    />
+  )),
+  Comparison: part([], (_props, _children, card) => (
+    <WorktreeCardComparisonBadge
+      comparison={card.worktree.comparison}
+      onPointerDown={card.stopQuickActionPointerPropagation}
     />
   )),
   NotificationsMuted: part([], (_props, _children, card) => (

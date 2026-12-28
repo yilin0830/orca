@@ -25,6 +25,7 @@ import { classifyWorkspaceCreateError } from '../../../workspaces/creation/works
 import { getCohortAtEmit } from '../../../telemetry/cohort-classifier'
 import { adoptProvisionedRootSshCheckout } from '../../../workspaces/catalog/provisioned-root-ssh-adoption'
 import { normalizeLinkedWorkItemFields } from '../ipc-context-schemas'
+import { WorktreeComparisonSchema } from '#shared/worktree/comparison/worktree-comparison'
 import { createFolderWorkspace } from '../../../workspaces/creation/folder-workspace-creation'
 import {
   findExactRepoOwner,
@@ -112,7 +113,10 @@ export function registerWorktreeCreateHandlers(
   ipc.handle(
     'worktrees:create',
     async (event, rawArgs: CreateWorktreeArgs): Promise<CreateWorktreeResult> => {
-      const args = normalizeLinkedWorkItemFields(rawArgs)
+      const args = {
+        ...normalizeLinkedWorkItemFields(rawArgs),
+        comparison: WorktreeComparisonSchema.optional().parse(rawArgs.comparison)
+      }
       // Parent Git spans without recording user branch names or remote URLs.
       return withWorktreeSpan({ stage: 'create' }, async (span) => {
         const repo = store.getRepo(args.repoId)

@@ -159,6 +159,10 @@ export type WorktreeCreationRequest = {
   suppressTerminalFocusOnCompletion?: boolean
   /** "None" in the composer: when setup runs, open only its tab instead of an extra shell. */
   setupOnly?: boolean
+  /** Set when this create is one run of a comparison. */
+  comparison?: CreateWorktreeArgs['comparison']
+  /** On a comparison's first run: the others, started from its commit once its worktree exists. */
+  comparisonQueue?: readonly WorktreeCreationRequest[]
 }
 
 export type PendingVmEnvironmentCheck = {

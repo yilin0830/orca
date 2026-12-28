@@ -69,6 +69,7 @@ export function mergeWorktree(
       'lastTerminalUseAt',
       'createdAt',
       'createdWithAgent',
+      'comparison',
       'automationProvenance',
       'cliProvenance',
       'orchestrationProvenance',

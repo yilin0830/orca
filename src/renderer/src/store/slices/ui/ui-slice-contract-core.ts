@@ -12,7 +12,7 @@ import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-ag
 import type { LaunchSource } from '../../../../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { TaskResumeState, TopLevelView } from '../../../../../shared/ui-chrome/ui-chrome-types'
+import type { TaskResumeState } from '#shared/ui-chrome/ui-chrome-types'
 import type {
   AutomationListBotFilter,
   AutomationRunPageOrigin,
@@ -145,6 +145,7 @@ export type UiViewHistory =
   | 'plugins'
   | 'artifacts'
   | 'mobile'
+  | 'comparison'
 
 export type DiffNotesSendMenuOpenRequest = {
   worktreeId: string
@@ -184,7 +185,7 @@ export type UISliceCore = {
   /** Session-local protection for turns explicitly marked unread. */
   manuallyUnreadTurnsByPaneKey: Record<string, number>
   clearManuallyUnreadTurns: (paneKeys: string[]) => void
-  activeView: TopLevelView
+  activeView: UiViewHistory
   previousViewBeforeTasks: Exclude<UiViewHistory, 'tasks'>
   previousViewBeforeSettings: Exclude<UiViewHistory, 'settings'>
   previousViewBeforeActivity: Exclude<UiViewHistory, 'activity'>
@@ -195,6 +196,10 @@ export type UISliceCore = {
   previousViewBeforePlugins: Exclude<UiViewHistory, 'plugins'>
   previousViewBeforeArtifacts: Exclude<UiViewHistory, 'artifacts'>
   setActiveView: (view: UISliceCore['activeView']) => void
+  /** The comparison the page shows. Session only: a restart opens the workspace view. */
+  comparisonPageId: string | null
+  openComparisonPage: (comparisonId: string) => void
+  closeComparisonPage: () => void
   taskPageData: TaskPageData
   taskResumeState: TaskResumeState | undefined
   setTaskResumeState: (updates: Partial<TaskResumeState>) => void

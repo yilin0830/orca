@@ -43,7 +43,11 @@ import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 export async function executeWorktreeCreation(
   creationId: string,
   request: WorktreeCreationRequest,
-  originView: UISlice['activeView'] = 'terminal'
+  originView: UISlice['activeView'] = 'terminal',
+  onWorktreeCreated?: (
+    prepared: WorktreeCreationRequest,
+    worktree: CreatedWorktreeResult['worktree']
+  ) => void
 ): Promise<void> {
   const trustedRequest = request.hookPreparation
     ? await prepareWorktreeCreationHooks(creationId, request)
@@ -121,7 +125,8 @@ export async function executeWorktreeCreation(
           ? { parentWorktreeId: preparedRequest.parentWorktreeId }
           : {}),
         submittedActiveWorkspace: preparedRequest.submittedActiveWorkspace,
-        ...(preparedRequest.note ? { note: preparedRequest.note } : {})
+        ...(preparedRequest.note ? { note: preparedRequest.note } : {}),
+        ...(preparedRequest.comparison ? { comparison: preparedRequest.comparison } : {})
       }
     })
   } catch (error) {
@@ -154,6 +159,7 @@ export async function executeWorktreeCreation(
     }
     return
   }
+  onWorktreeCreated?.(preparedRequest, worktree)
   // The VM's checkout is now this workspace (or its project), so the sidebar may list it.
   releaseVmCreateCheckout(creationId)
   await attachEphemeralVmRuntimeToWorkspace(preparedRequest, worktree.id)

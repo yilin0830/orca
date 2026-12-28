@@ -75,6 +75,7 @@ export type RuntimeManagedWorktreeCreateArgs = {
   awaitTerminalProvisioning?: boolean
   observeSetupCompletion?: boolean
   createdWithAgent?: TuiAgent
+  comparison?: CreateWorktreeArgs['comparison']
   /** The client starts this agent after the create: checked before it, and nothing else reads it. */
   agentStartedLater?: TuiAgent
   /** Transient intent: this create will be followed by an agent chat surface. */

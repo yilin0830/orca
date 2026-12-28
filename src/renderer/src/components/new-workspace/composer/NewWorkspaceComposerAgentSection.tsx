@@ -1,13 +1,14 @@
 import React from 'react'
-import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
-import { listedAgentIds } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
-import { agentPickerEntriesFromRows } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import { ChevronDown, Settings2 } from 'lucide-react'
-import { AgentLaunchPicker } from '@/components/agent/AgentLaunchPicker'
+import {
+  ComposerComparisonFields,
+  ComposerComparisonSwitch
+} from '@/components/new-workspace/comparison/ComposerComparisonFields'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
+import { ComposerAgentPicker } from './ComposerAgentPicker'
 import type { NewWorkspaceComposerCardProps } from './new-workspace-composer-card-props'
 
 type NewWorkspaceComposerAgentSectionProps = Pick<
@@ -26,6 +27,7 @@ type NewWorkspaceComposerAgentSectionProps = Pick<
   | 'onToggleAdvanced'
   | 'defaultTuiAgent'
   | 'onSetDefaultAgent'
+  | 'comparison'
 > & {
   setupFailed?: boolean
 }
@@ -45,75 +47,72 @@ export function NewWorkspaceComposerAgentSection({
   setupFailed = false,
   onToggleAdvanced,
   defaultTuiAgent,
-  onSetDefaultAgent
+  onSetDefaultAgent,
+  comparison
 }: NewWorkspaceComposerAgentSectionProps): React.JSX.Element {
   const t = useTranslate()
-  const pendingAgents = React.useMemo(
-    () =>
-      listedAgentIds({
-        detected: detectedAgentIds,
-        disabled: disabledTuiAgents,
-        kept: quickAgent
-      }),
-    [detectedAgentIds, disabledTuiAgents, quickAgent]
-  )
-  // A recipe's host does not exist before Create, so it has no rows and stays pending.
-  const pending =
-    (agentSurfaceRows?.model.state ?? 'loading') === 'loading' && pendingAgents.length > 0
-  const getPendingEntries = React.useCallback(
-    () =>
-      agentPickerEntriesFromRows(
-        pendingAgents.map((agent) => ({ kind: 'terminal', agent })),
-        pendingAgents,
-        () => ({ terminal: {}, structured: {} }),
-        getAgentLabel,
-        defaultTuiAgent
-      ),
-    [pendingAgents, defaultTuiAgent]
-  )
+  const picker = {
+    agentSurfaceRows,
+    agentSetupDisabled,
+    detectedAgentIds,
+    disabledTuiAgents,
+    defaultTuiAgent,
+    onSetDefault: onSetDefaultAgent
+  }
   return (
     <>
       <div className="min-w-0 space-y-1" data-contextual-tour-target="workspace-creation-agent">
         <div className="flex items-center justify-between gap-2">
           <label className="text-xs font-medium text-muted-foreground">
-            {t('components.newWorkspace.agentOptional', 'Agent [Optional]')}
+            {comparison?.enabled
+              ? t('components.newWorkspace.comparison.agents', 'Agents')
+              : t('components.newWorkspace.agentOptional', 'Agent [Optional]')}
           </label>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                onClick={(event) => onOpenAgentSettings(event.currentTarget)}
-                tabIndex={-1}
-                className="size-5 shrink-0 rounded-sm text-muted-foreground hover:text-foreground"
-                aria-label={t(
-                  'auto.components.NewWorkspaceComposerCard.ab63f25397',
-                  'Open agent settings'
-                )}
-              >
-                <Settings2 className="size-3" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={6}>
-              {t('auto.components.NewWorkspaceComposerCard.ba64270bdb', 'Configure agents')}
-            </TooltipContent>
-          </Tooltip>
+          <div className="flex items-center gap-2">
+            {comparison?.available ? <ComposerComparisonSwitch comparison={comparison} /> : null}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={(event) => onOpenAgentSettings(event.currentTarget)}
+                  tabIndex={-1}
+                  className="size-5 shrink-0 rounded-sm text-muted-foreground hover:text-foreground"
+                  aria-label={t(
+                    'auto.components.NewWorkspaceComposerCard.ab63f25397',
+                    'Open agent settings'
+                  )}
+                >
+                  <Settings2 className="size-3" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={6}>
+                {t('auto.components.NewWorkspaceComposerCard.ba64270bdb', 'Configure agents')}
+              </TooltipContent>
+            </Tooltip>
+          </div>
         </div>
-        <AgentLaunchPicker
-          model={agentSurfaceRows?.model ?? { state: 'loading', placeholderCount: 2 }}
-          agent={quickAgent}
-          value={agentPickerDraft}
-          cli={agentSurfaceRows?.selection.cli === true}
-          getPendingEntries={pending ? getPendingEntries : undefined}
-          setupDisabled={agentSetupDisabled}
-          onTriggerEnter={createDisabled ? undefined : onCreate}
-          emptyLabel={t('auto.components.agent.AgentCombobox.986f946354', 'Blank Terminal')}
-          defaultAgent={defaultTuiAgent}
-          onSetDefault={onSetDefaultAgent}
-          onSelectBlankTerminal={() => onQuickAgentChange(null)}
-          onPick={(agent, draft, entry) => onQuickAgentChange(agent, draft?.surface, draft, entry)}
-        />
+        {comparison?.enabled ? (
+          <ComposerComparisonFields
+            {...picker}
+            comparison={comparison}
+            onSubmit={createDisabled ? undefined : onCreate}
+          />
+        ) : (
+          <ComposerAgentPicker
+            {...picker}
+            agent={quickAgent}
+            value={agentPickerDraft}
+            cli={agentSurfaceRows?.selection.cli === true}
+            onTriggerEnter={createDisabled ? undefined : onCreate}
+            emptyLabel={t('auto.components.agent.AgentCombobox.986f946354', 'Blank Terminal')}
+            onSelectBlankTerminal={() => onQuickAgentChange(null)}
+            onPick={(agent, draft, entry) =>
+              onQuickAgentChange(agent, draft?.surface, draft, entry)
+            }
+          />
+        )}
       </div>
 
       <div className="!mb-2 flex items-center gap-2">

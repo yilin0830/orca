@@ -34,8 +34,12 @@ function createWorktreeCreationReadyToast(
   request: WorktreeCreationRequest
 ): void {
   const pending = useAppStore.getState().pendingWorktreeCreations[creationId]
-  // Chat UI creations already accept the user's messages while pending, so skip the ready toast.
-  if (!pending || pendingCreationOpensNativeChat({ phase: pending.phase, request })) {
+  // Chat UI creations already accept the user's messages while pending, and a comparison has its own page.
+  if (
+    !pending ||
+    request.comparison ||
+    pendingCreationOpensNativeChat({ phase: pending.phase, request })
+  ) {
     return
   }
   const owner = resolveIndexedWorktreeOwner(

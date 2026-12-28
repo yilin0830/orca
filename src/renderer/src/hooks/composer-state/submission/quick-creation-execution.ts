@@ -9,6 +9,8 @@ import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-c
 import { runBackgroundWorktreeCreation } from '@/lib/workspace/creation/worktree-creation-flow'
 import type { ComposerCreateHandoff } from '@/lib/workspace/creation/composer-create-handoff'
 import { translate } from '@/i18n/i18n'
+import { prepareComparisonRequest } from '@/lib/workspace/comparison/comparison-requests'
+import { openStartedComparison } from '@/lib/workspace/comparison/comparison-page-navigation'
 import { loadQuickStartupPlan } from './load-quick-startup-plan'
 import {
   clearComposerMemberBaseBranches,
@@ -118,11 +120,6 @@ export function useQuickCreationExecution(
         trimmedNote
       } = prepared
 
-      const promptLinkedWorkItem = agent === null ? null : submitLinkedWorkItem
-
-      const { prompt: quickPrompt, draftPrompt: quickDraftPrompt } =
-        resolveQuickCreateLinkedWorkItemPrompt(promptLinkedWorkItem, trimmedNote)
-
       const startupPolicySettlement = await settleComposerSubmit(
         persistSetupAgentStartupPolicy(),
         isSubmissionCancelled
@@ -150,118 +147,141 @@ export function useQuickCreationExecution(
         selectedWorkspaceTarget
       )
 
-      const promptDelivery = quickDraftPrompt ? 'draft' : 'auto-submit'
-      const launch = quickLaunchRoutes(useAppStore.getState(), {
-        agent,
-        choice: options?.launchChoice,
-        workspace: {
-          kind: selectedRepoIsGit ? 'git-worktree' : 'folder',
+      const prepareRequest = async (
+        agent: TuiAgent | null,
+        run?: Omit<QuickSubmitOptions, 'comparison'>,
+        comparisonPrompt?: string
+      ): Promise<WorktreeCreationRequest> => {
+        const promptLinkedWorkItem = agent === null ? null : submitLinkedWorkItem
+        const { prompt: quickPrompt, draftPrompt: quickDraftPrompt } =
+          comparisonPrompt !== undefined
+            ? { prompt: comparisonPrompt, draftPrompt: null }
+            : resolveQuickCreateLinkedWorkItemPrompt(promptLinkedWorkItem, trimmedNote)
+
+        const promptDelivery = quickDraftPrompt ? 'draft' : 'auto-submit'
+        const launch = quickLaunchRoutes(useAppStore.getState(), {
+          agent,
+          choice: run?.launchChoice,
+          workspace: {
+            kind: selectedRepoIsGit ? 'git-worktree' : 'folder',
+            repoId,
+            executionHostId: ephemeralVmRecipe
+              ? 'runtime:pending-ephemeral-vm'
+              : (workspaceRunContext?.hostId ?? selectedRepoExecutionHostId ?? undefined)
+          },
+          prompt: quickDraftPrompt ?? quickPrompt,
+          promptDelivery
+        })
+
+        const { prepareQuickComposerStartup } = await loadQuickStartupPlan()
+        const quickStartup = await prepareQuickComposerStartup({
+          agent,
+          linkedWorkItem: submitLinkedWorkItem,
+          note: trimmedNote,
           repoId,
-          executionHostId: ephemeralVmRecipe
-            ? 'runtime:pending-ephemeral-vm'
-            : (workspaceRunContext?.hostId ?? selectedRepoExecutionHostId ?? undefined)
-        },
-        prompt: quickDraftPrompt ?? quickPrompt,
-        promptDelivery
-      })
+          executionHostId: selectedRepoExecutionHostId,
+          settings,
+          launchHost: selectedRepoAgentLaunchFact,
+          tabWindowsShell: selectedRepoTabWindowsShell,
+          isRemote: selectedRepoIsRemote,
+          telemetrySource,
+          route: launch.agentLaunchRoute,
+          launchInputs: run?.launchInputs,
+          legacyLaunchInputs: run?.legacyLaunchInputs,
+          ephemeralVm: Boolean(ephemeralVmRecipe),
+          comparisonPrompt
+        })
 
-      const { prepareQuickComposerStartup } = await loadQuickStartupPlan()
-      const quickStartup = await prepareQuickComposerStartup({
-        agent,
-        linkedWorkItem: submitLinkedWorkItem,
-        note: trimmedNote,
-        repoId,
-        executionHostId: selectedRepoExecutionHostId,
-        settings,
-        launchHost: selectedRepoAgentLaunchFact,
-        tabWindowsShell: selectedRepoTabWindowsShell,
-        isRemote: selectedRepoIsRemote,
-        telemetrySource,
-        route: launch.agentLaunchRoute,
-        launchInputs: options?.launchInputs,
-        legacyLaunchInputs: options?.legacyLaunchInputs,
-        ephemeralVm: Boolean(ephemeralVmRecipe)
-      })
-
-      if (isSubmissionCancelled()) {
-        return
-      }
-      if (quickStartup.creationStartup) {
-        quickStartup.creationStartup.onLegacyPreparationFailure =
-          options?.onLegacyPreparationFailure
-      }
-      const request = buildQuickCreationRequest({
-        repoId,
-        ephemeralVmRecipe,
-        indeterminateProgress:
-          Boolean(activeEphemeralVmRecipeId) || selectedRepoTarget?.kind === 'environment',
-        taskSourceContext,
-        linkedWorkItem: submitLinkedWorkItem,
-        workspaceRunContext,
-        workspaceName,
-        nameWasGenerated,
-        displayName: createDisplayName,
-        displayNameKind: createDisplayName ? (nameIsAutoManaged ? 'generated' : 'user') : undefined,
-        selectedRepoIsGit,
-        baseBranch: submitBaseBranch,
-        memberBaseBranches,
-        selectedGitMemberIds,
-        compareBaseRef: submitCompareBaseRef,
-        setupDecision: effectiveSetupDecision,
-        sparseDirectories: selectedRepoIsGit && sparseEnabled ? normalizedSparseDirectories : null,
-        sparsePresetId: effectivePresetId,
-        telemetrySource,
-        linkedIssue: submitLinkedIssueNumber,
-        linkedPR: submitLinkedPR,
-        pushTarget: submitPushTarget,
-        agent,
-        ...launch,
-        launchInputs: options?.launchInputs,
-        legacyLaunchInputs: options?.legacyLaunchInputs,
-        creationStartup: quickStartup.creationStartup,
-        linkedLinearIssue,
-        linkedLinearIssueWorkspaceId,
-        linkedLinearIssueOrganizationUrlKey,
-        branchNameOverride: effectiveBranchNameOverride,
-        branchIntent,
-        parentWorktreeId,
-        submittedActiveWorkspace,
-        // A lane's host-only column applies only when creating on that host.
-        workspaceStatus:
-          resolvedInitialWorkspaceStatus &&
-          isWorkspaceStatusAllowedOnHost(
-            useAppStore.getState(),
-            {
-              hostId: workspaceRunContext?.hostId ?? selectedRepoExecutionHostId,
-              runtimeOwnerEnvironmentId:
-                selectedRepoTarget?.kind === 'environment' ? selectedRepoTarget.environmentId : null
-            },
-            resolvedInitialWorkspaceStatus
-          )
-            ? resolvedInitialWorkspaceStatus
+        if (quickStartup.creationStartup) {
+          quickStartup.creationStartup.onLegacyPreparationFailure = run?.onLegacyPreparationFailure
+        }
+        return buildQuickCreationRequest({
+          repoId,
+          ephemeralVmRecipe,
+          indeterminateProgress:
+            Boolean(activeEphemeralVmRecipeId) || selectedRepoTarget?.kind === 'environment',
+          taskSourceContext,
+          linkedWorkItem: submitLinkedWorkItem,
+          workspaceRunContext,
+          workspaceName,
+          nameWasGenerated,
+          displayName: createDisplayName,
+          displayNameKind: createDisplayName
+            ? nameIsAutoManaged
+              ? 'generated'
+              : 'user'
             : undefined,
-        linkedGitLabMR,
-        linkedGitLabIssue,
-        includeGitLabLinks:
-          smartGitHubResolution.kind === 'none' || submitLinkedWorkItem?.type === 'mr',
-        startup: quickStartup.backendStartup,
-        hookPreparation: ephemeralVmRecipe
-          ? {
-              ...hookPreparation,
-              executionHostId: selectedRepoExecutionHostId ?? undefined,
-              confirmVmRecipe: true
-            }
-          : hookPreparation,
-        pendingFirstAgentMessageRename,
-        note: trimmedNote,
-        startupPlan: quickStartup.startupPlan,
-        quickPrompt,
-        launchDraftPrompt: quickDraftPrompt,
-        promptDelivery,
-        quickTelemetry: quickStartup.telemetry,
-        suppressTerminalFocusOnCompletion: createMultiple,
-        setupOnly: options?.setupOnly === true
-      })
+          selectedRepoIsGit,
+          baseBranch: submitBaseBranch,
+          memberBaseBranches,
+          selectedGitMemberIds,
+          compareBaseRef: submitCompareBaseRef,
+          setupDecision: effectiveSetupDecision,
+          sparseDirectories:
+            selectedRepoIsGit && sparseEnabled ? normalizedSparseDirectories : null,
+          sparsePresetId: effectivePresetId,
+          telemetrySource,
+          linkedIssue: submitLinkedIssueNumber,
+          linkedPR: submitLinkedPR,
+          pushTarget: submitPushTarget,
+          agent,
+          ...launch,
+          launchInputs: run?.launchInputs,
+          legacyLaunchInputs: run?.legacyLaunchInputs,
+          creationStartup: quickStartup.creationStartup,
+          linkedLinearIssue,
+          linkedLinearIssueWorkspaceId,
+          linkedLinearIssueOrganizationUrlKey,
+          branchNameOverride: effectiveBranchNameOverride,
+          branchIntent,
+          parentWorktreeId,
+          submittedActiveWorkspace,
+          // A lane's host-only column applies only when creating on that host.
+          workspaceStatus:
+            resolvedInitialWorkspaceStatus &&
+            isWorkspaceStatusAllowedOnHost(
+              useAppStore.getState(),
+              {
+                hostId: workspaceRunContext?.hostId ?? selectedRepoExecutionHostId,
+                runtimeOwnerEnvironmentId:
+                  selectedRepoTarget?.kind === 'environment'
+                    ? selectedRepoTarget.environmentId
+                    : null
+              },
+              resolvedInitialWorkspaceStatus
+            )
+              ? resolvedInitialWorkspaceStatus
+              : undefined,
+          linkedGitLabMR,
+          linkedGitLabIssue,
+          includeGitLabLinks:
+            smartGitHubResolution.kind === 'none' || submitLinkedWorkItem?.type === 'mr',
+          startup: quickStartup.backendStartup,
+          hookPreparation: ephemeralVmRecipe
+            ? {
+                ...hookPreparation,
+                executionHostId: selectedRepoExecutionHostId ?? undefined,
+                confirmVmRecipe: true
+              }
+            : hookPreparation,
+          pendingFirstAgentMessageRename,
+          note: trimmedNote,
+          startupPlan: quickStartup.startupPlan,
+          quickPrompt,
+          launchDraftPrompt: quickDraftPrompt,
+          promptDelivery,
+          quickTelemetry: quickStartup.telemetry,
+          suppressTerminalFocusOnCompletion: createMultiple,
+          setupOnly: run?.setupOnly === true
+        })
+      }
+
+      const comparison = options?.comparison
+      const request = comparison
+        ? await prepareComparisonRequest(comparison, (run) =>
+            prepareRequest(run.agent, run, comparison.prompt)
+          )
+        : await prepareRequest(agent, options)
 
       if (isSubmissionCancelled()) {
         return
@@ -277,6 +297,7 @@ export function useQuickCreationExecution(
       } else {
         runBackgroundWorktreeCreation(request)
       }
+      openStartedComparison(request)
 
       // The composer already closed at handoff; closing again could dismiss a newer modal.
       if (handoff?.isHandedOff()) {

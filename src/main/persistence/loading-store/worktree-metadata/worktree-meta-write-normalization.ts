@@ -87,7 +87,8 @@ export function mergeWorktreeMetaForWrite(
     'botOwner',
     'automationProvenance',
     'cliProvenance',
-    'orchestrationProvenance'
+    'orchestrationProvenance',
+    'comparison'
   ] as const) {
     if (
       (rotatingInstance && metaUpdates[key] === undefined) ||
