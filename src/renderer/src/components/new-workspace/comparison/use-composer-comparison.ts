@@ -70,15 +70,13 @@ export function useComposerComparison(args: {
   const [prompt, setPrompt] = useState('')
   const enabled = available && !args.linkedItem && switchedOn
 
-  const withPick = (
-    current: typeof picks,
-    pick: ComparisonPick = {
-      agent:
-        offeredAgents.find((agent) => !current.some((run) => run.agent === agent)) ??
-        current.at(-1)?.agent ??
-        null
-    }
-  ): typeof picks => [...current, { ...pick, id: (current.at(-1)?.id ?? 0) + 1 }]
+  const withPick = (current: typeof picks, pick?: ComparisonPick): typeof picks => {
+    const agent =
+      offeredAgents.find((offered) => !current.some((run) => run.agent === offered)) ??
+      current.at(-1)?.agent ??
+      null
+    return [...current, { ...(pick ?? { agent }), id: (current.at(-1)?.id ?? 0) + 1 }]
+  }
 
   const runs = picks.map((pick) => {
     // Another host has its own models, so only the agent carries over.

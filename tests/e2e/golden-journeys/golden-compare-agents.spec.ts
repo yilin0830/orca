@@ -79,6 +79,7 @@ async function expectChangedFile(page: Page, name: string): Promise<void> {
 test('compares agents from one commit, survives a restart, and keeps one @golden', async (// oxlint-disable-next-line no-empty-pattern -- Owns its app launches through a restart session.
 {}, testInfo) => {
   test.skip(process.platform === 'win32', 'The fake agents and the checkout hook are POSIX scripts')
+  // Two launches, with three worktrees created in the first and one removed in the second.
   test.setTimeout(240_000)
   const repoPath = createSeededTestRepo({ publishPath: false })
   installCheckoutHook(repoPath)
