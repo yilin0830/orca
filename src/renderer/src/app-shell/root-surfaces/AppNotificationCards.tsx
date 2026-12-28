@@ -7,7 +7,7 @@ import {
 } from '../../../../shared/updater/agent-cli-update-mode'
 import type { AppState } from '@/store/types'
 import { Suspense, useEffect, useState, type JSX } from 'react'
-import type { TopLevelView } from '../../../../shared/ui-chrome/ui-chrome-types'
+import type { UiViewHistory } from '@/store/slices/ui/ui-slice-contract-core'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { CodexSharedSettingsNoticeCard } from '../../components/terminal-pane/provider-notices/codex-settings/CodexSharedSettingsNoticeCard'
 import { AppRailIntroHost } from '../../components/app-rail/intro/AppRailIntroHost'
@@ -109,7 +109,7 @@ export function AppNotificationCards({
   onChatUiHereCornerCardClose,
   onboardingClosedAt
 }: {
-  activeView: TopLevelView
+  activeView: UiViewHistory
   shouldMountUpdateCard: boolean
   chatUiHereCornerCardOpen: boolean
   onChatUiHereCornerCardClose: () => void

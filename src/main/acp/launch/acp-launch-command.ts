@@ -128,7 +128,9 @@ export function acpLaunchSpecForAccount(
   home: AgentSessionAccountHome
 ): AcpLaunchSpec {
   const backend = spec.hostBackend
-  return backend?.pins(home) ? (backend.specFor?.(home) ?? backend.spec) : spec
+  return backend?.pins(home)
+    ? (backend.specFor?.(home) ?? backend.spec)
+    : (spec.forOneLaunch?.() ?? spec)
 }
 
 // Model catalogs reuse the answer as long as the host check itself does (RECHECK_MS).

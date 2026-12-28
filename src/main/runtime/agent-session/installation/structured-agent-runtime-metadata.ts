@@ -11,6 +11,14 @@ import {
 import { agentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { applyStructuredChatWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import { ACP_LAUNCH_SPECS } from '../../../agent-acp/acp-launch-registry'
+import {
+  knownCustomAcpAgentIds,
+  onCustomAcpAgentsChanged
+} from '../../../custom-acp-agents/custom-acp-agent-store'
+import {
+  customAcpAgentOffered,
+  customAcpLaunchSpec
+} from '../../../custom-acp-agents/custom-acp-agent-launch-spec'
 import type { AcpLaunchSpec } from '../../../acp/launch/acp-launch-contract'
 import { acpStructuredAgentDefinition } from '../../../acp/session/acp-structured-agent-definitions'
 import {
@@ -55,9 +63,15 @@ import type {
   StructuredAgentRuntimeMetadata
 } from './structured-agent-runtime-registration-types'
 
+type AcpRuntimeCatalogEntry = {
+  kind: 'acp'
+  metadata: StructuredAgentRuntimeMetadata
+  spec: AcpLaunchSpec
+}
+
 export type StructuredAgentRuntimeCatalogEntry =
   | { kind: 'pi' | 'codex' | 'claude'; metadata: StructuredAgentRuntimeMetadata }
-  | { kind: 'acp'; metadata: StructuredAgentRuntimeMetadata; spec: AcpLaunchSpec }
+  | AcpRuntimeCatalogEntry
 
 // Why the host's data folder: a start runs Orca's installed release before PATH.
 function acpChatProgram(spec: AcpLaunchSpec): StructuredAgentChatProgram {
@@ -204,8 +218,7 @@ async function resolveCodexAccountHomePath(
   return codexHome
 }
 
-// One roster supplies both metadata readers and the host's synchronous adapter factories.
-export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCatalogEntry[] = [
+const catalog: StructuredAgentRuntimeCatalogEntry[] = [
   { kind: 'pi', metadata: PI_RPC_RUNTIME_METADATA },
   {
     kind: 'codex',
@@ -253,8 +266,48 @@ export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCa
   }))
 ]
 
-export const STRUCTURED_AGENT_RUNTIME_METADATA: readonly StructuredAgentRuntimeMetadata[] =
-  STRUCTURED_AGENT_RUNTIME_CATALOG.map(({ metadata }) => metadata)
+const metadata = catalog.map((entry) => entry.metadata)
+const customAdded = new Set<(entry: StructuredAgentRuntimeCatalogEntry) => void>()
+
+function addCustomAcpAgents(): void {
+  for (const id of knownCustomAcpAgentIds()) {
+    if (metadata.some(({ definition }) => definition.agent === id)) {
+      continue
+    }
+    const spec = customAcpLaunchSpec(id)
+    const offered = () => customAcpAgentOffered(id)
+    const entry: AcpRuntimeCatalogEntry = {
+      kind: 'acp',
+      metadata: {
+        ...acpMetadata(spec),
+        offered,
+        supportsLocation: (location) => offered() && supportsAcpStructuredLocation(spec, location)
+      },
+      spec
+    }
+    catalog.push(entry)
+    metadata.push(entry.metadata)
+    customAdded.forEach((added) => added(entry))
+  }
+}
+addCustomAcpAgents()
+onCustomAcpAgentsChanged(addCustomAcpAgents)
+
+// The roster grows as the user defines agents and never shrinks, so their open chats keep an adapter.
+export const STRUCTURED_AGENT_RUNTIME_CATALOG: readonly StructuredAgentRuntimeCatalogEntry[] =
+  catalog
+export const STRUCTURED_AGENT_RUNTIME_METADATA: readonly StructuredAgentRuntimeMetadata[] = metadata
+
+export function offeredStructuredAgents(): StructuredAgentRuntimeMetadata[] {
+  return metadata.filter(({ offered }) => offered?.() ?? true)
+}
+
+export function onCustomAgentRuntimeAdded(
+  added: (entry: StructuredAgentRuntimeCatalogEntry) => void
+): () => void {
+  customAdded.add(added)
+  return () => customAdded.delete(added)
+}
 
 /** The metadata of `agent`, without constructing its adapter or installing the host. */
 export function structuredAgentRuntimeMetadata(

@@ -161,6 +161,12 @@ export function updateSettings(
       legacyChatPermissionWrite(operations.state.settings, sanitizedUpdates)
     )
   }
+  if (
+    'agentPermissionDefault' in sanitizedUpdates ||
+    'agentPermissionOverrides' in sanitizedUpdates
+  ) {
+    sanitizedUpdates.agentPermissionUntouched = false
+  }
   if ('terminalQuickCommands' in updates) {
     const terminalQuickCommands = normalizeTerminalQuickCommands(updates.terminalQuickCommands)
     assertTerminalQuickCommandsStorable(terminalQuickCommands)

@@ -1,7 +1,8 @@
-import type { TuiAgent } from './tui-agent'
+import { agentTable, customAcpAgentName, isCustomAcpAgentId } from './custom-acp-agent'
+import type { BuiltInTuiAgent } from './tui-agent'
 
 /** English names for shared/nonlocalized keybinding surfaces; keep aligned with renderer agent-catalog.tsx labels. */
-export const TUI_AGENT_DISPLAY_NAMES: Record<TuiAgent, string> = {
+const BUILT_IN_DISPLAY_NAMES: Record<BuiltInTuiAgent, string> = {
   claude: 'Claude',
   'claude-agent-teams': 'Claude Agent Teams',
   codebuddy: 'CodeBuddy',
@@ -52,10 +53,15 @@ export const TUI_AGENT_DISPLAY_NAMES: Record<TuiAgent, string> = {
   ollama: 'Ollama'
 }
 
+export const TUI_AGENT_DISPLAY_NAMES = agentTable(BUILT_IN_DISPLAY_NAMES, customAcpAgentName)
+
 /** Derive the exhaustive list here so shared modules need no renderer import. */
-export const ALL_TUI_AGENTS = Object.keys(TUI_AGENT_DISPLAY_NAMES) as readonly TuiAgent[]
+// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: these are exactly the keys of the exhaustive table above.
+export const ALL_TUI_AGENTS = Object.keys(BUILT_IN_DISPLAY_NAMES) as readonly BuiltInTuiAgent[]
 
 /** The display name of `agent`, or null when it names no TUI agent. */
 export function tuiAgentDisplayName(agent: string): string | null {
-  return Object.entries(TUI_AGENT_DISPLAY_NAMES).find(([id]) => id === agent)?.[1] ?? null
+  return isCustomAcpAgentId(agent)
+    ? customAcpAgentName(agent)
+    : (Object.entries(BUILT_IN_DISPLAY_NAMES).find(([id]) => id === agent)?.[1] ?? null)
 }

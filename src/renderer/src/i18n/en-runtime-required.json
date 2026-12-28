@@ -2365,6 +2365,10 @@
     }
   },
   "components": {
+    "comparison": {
+      "changedFiles_one": "{{count}} file changed",
+      "changedFiles_other": "{{count}} files changed"
+    },
     "emulatorPane": {
       "drop": {
         "addedCount": "Added {{count}} files",

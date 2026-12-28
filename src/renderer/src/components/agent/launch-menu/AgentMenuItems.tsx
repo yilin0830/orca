@@ -16,6 +16,7 @@ import {
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { useAgentMenuShortcutLabels } from './agent-menu-shortcut-labels'
 import type { AgentPickerEntry } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
+import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import {
   agentMenuRowReady,
@@ -36,7 +37,6 @@ import {
   rowId
 } from './agent-menu-row-presentation'
 import {
-  getCatalogEntry,
   useTabAgentMenuLaunch,
   type QuickLaunchAgentMenuItemsProps
 } from './use-tab-agent-menu-launch'
@@ -139,7 +139,7 @@ export function ProjectedAgentMenuItems({
       ) : (
         listAgentMenuRows(rows).map((row, index, listedRows) => {
           const { agent } = row
-          const label = getCatalogEntry(agent)?.label ?? agent
+          const label = getAgentLabel(agent)
           // Chat rows come first; the rows that open a terminal start their own group.
           const startsCliGroup =
             row.kind === 'cli' && index > 0 && listedRows[index - 1]?.kind !== 'cli'

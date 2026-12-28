@@ -33,7 +33,7 @@ export type SubmitFolderWorkspaceCreateParams = {
   chatSessionOptions?: Readonly<Record<string, string>>
   autoRenameBranchFromWork: boolean | undefined
   settings?: AgentStartupSettings
-  agentCmdOverrides: Record<string, string> | undefined
+  agentCmdOverrides: Partial<Record<TuiAgent, string>> | undefined
   agentArgs?: string | null
   agentEnv?: Record<string, string>
   terminalWindowsShell?: string | null

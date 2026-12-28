@@ -21,13 +21,11 @@ export type WslHostPermissionSeed = {
  * Returns whether the request was sent.
  */
 export async function seedWslHostAgentPermission(seed: WslHostPermissionSeed): Promise<boolean> {
-  const choice = isAgentPermissionChoice(seed.local.agentPermissionDefault)
-    ? seed.local.agentPermissionDefault
-    : 'full-access'
-  const overrides = normalizeAgentPermissionOverrides(seed.local.agentPermissionOverrides)
-  if (choice === 'full-access' && Object.keys(overrides).length === 0) {
+  const choice = seed.local.agentPermissionDefault
+  if (!isAgentPermissionChoice(choice)) {
     return false
   }
+  const overrides = normalizeAgentPermissionOverrides(seed.local.agentPermissionOverrides)
   // Older hosts have no conditional write; an unconditional one could undo a choice made meanwhile.
   if ((await seed.hostSupports(AGENT_LAUNCH_PERMISSION_SEED_CAPABILITY)) !== 'supported') {
     return false

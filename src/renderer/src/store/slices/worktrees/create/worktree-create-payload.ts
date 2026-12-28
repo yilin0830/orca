@@ -61,6 +61,7 @@ export type CreateWorktreeCallOptions = {
   displayNameKind?: CreateWorktreeArgs['displayNameKind']
   /** Parent picked in the composer. Sets sidebar nesting only; ignored if it no longer exists. */
   parentWorktreeId?: string
+  comparison?: CreateWorktreeArgs['comparison']
   /** Active workspace at submit, for the implicit folder parent; absent reads the live one. */
   submittedActiveWorkspace?: ActiveWorkspaceSelection
   /** Saved with the workspace, so a task id in it nests the workspace at creation. */
@@ -188,6 +189,7 @@ function sharedCreateFields(
     ...(attempt.parentWorkspace ? { parentWorkspace: attempt.parentWorkspace } : {}),
     ...(attempt.crossStoreParent ? { crossStoreParent: attempt.crossStoreParent } : {}),
     ...(options?.note ? { comment: options.note } : {}),
+    ...(options?.comparison ? { comparison: options.comparison } : {}),
     ...(request.workspaceStatus !== undefined ? { workspaceStatus: request.workspaceStatus } : {}),
     ...(request.linkedGitLabMR !== undefined ? { linkedGitLabMR: request.linkedGitLabMR } : {}),
     ...(request.linkedGitLabIssue !== undefined

@@ -29,26 +29,26 @@ function requiredAdapterMethods(
 }
 
 export class StructuredAgentRegistry {
-  private readonly byAgent: ReadonlyMap<string, StructuredAgentRegistration>
+  private readonly byAgent = new Map<string, StructuredAgentRegistration>()
 
   constructor(registrations: readonly StructuredAgentRegistration[]) {
-    const byAgent = new Map<string, StructuredAgentRegistration>()
-    for (const registration of registrations) {
-      const { agent, capabilities } = registration.definition
-      if (byAgent.has(agent)) {
-        throw new Error(`structured agent ${agent} is registered twice`)
-      }
-      const missing = requiredAdapterMethods(capabilities, registration.adapter).find(
-        (method) => !registration.adapter[method]
-      )
-      if (missing) {
-        throw new Error(
-          `structured agent ${agent} declares a capability its adapter has no ${missing} for`
-        )
-      }
-      byAgent.set(agent, registration)
+    registrations.forEach((registration) => this.add(registration))
+  }
+
+  add(registration: StructuredAgentRegistration): void {
+    const { agent, capabilities } = registration.definition
+    if (this.byAgent.has(agent)) {
+      throw new Error(`structured agent ${agent} is registered twice`)
     }
-    this.byAgent = byAgent
+    const missing = requiredAdapterMethods(capabilities, registration.adapter).find(
+      (method) => !registration.adapter[method]
+    )
+    if (missing) {
+      throw new Error(
+        `structured agent ${agent} declares a capability its adapter has no ${missing} for`
+      )
+    }
+    this.byAgent.set(agent, registration)
   }
 
   registration(agent: string): StructuredAgentRegistration | null {

@@ -202,9 +202,8 @@ export function usePersistCurrentStep({
                 notifications: buildCompletedOnboardingNotificationSettings(settings.notifications)
               }
             : {}),
-          // Off adds no flag, as it always has: each agent's own settings apply.
           ...(yoloPermissionsChosen.current
-            ? applyAllAgentsPermission(settings, yoloPermissions ? 'full-access' : 'own')
+            ? applyAllAgentsPermission(settings, yoloPermissions ? 'full-access' : 'ask')
             : {}),
           ...onboardingChatPermissionSetting(
             settings.nativeChatPermissionMode,

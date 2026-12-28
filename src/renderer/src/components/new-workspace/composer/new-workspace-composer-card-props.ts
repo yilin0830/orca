@@ -28,6 +28,7 @@ import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-ag
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
+import type { ComposerComparison } from '../comparison/use-composer-comparison'
 import type { EphemeralVmRecipeOption } from '../run-target/run-target-options'
 
 export type RepoOption = React.ComponentProps<typeof RepoCombobox>['repos'][number]
@@ -61,6 +62,7 @@ export type NewWorkspaceComposerCardProps = {
     draft?: AgentPickerDraft,
     entry?: AgentPickerEntry
   ) => void
+  comparison?: ComposerComparison
   /** Where the quick agent would start; null keeps the picker's plain agent list. */
   agentRows?: ComposerAgentRows | null
   eligibleRepos: readonly RepoOption[]

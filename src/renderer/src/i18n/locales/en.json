@@ -23233,7 +23233,8 @@
         "useOwnSettings": "Use own settings",
         "saveError": "Could not change permissions. Try again.",
         "overridePrecedence": "Individual agent permissions can override this switch.",
-        "ownSettingsDescription": "Off uses each agent’s own settings. Individual agent permissions can override this switch."
+        "ownSettingsDescription": "Off uses each agent’s own settings. Individual agent permissions can override this switch.",
+        "askDescription": "Off makes agents ask before running commands or editing files. An agent that Orca cannot set to ask uses its own settings. Individual agent permissions can override this switch."
       },
       "agentStep": {
         "worksInChat": "Works in Chat UI",
@@ -26959,6 +26960,19 @@
         "yamlSource": "orca.yaml",
         "bothSources": "orca.yaml + local",
         "localSource": "local settings"
+      },
+      "comparison": {
+        "linkedItem": "Remove the linked item to compare",
+        "switchHint": "Send one prompt to several agents, each in its own worktree",
+        "switch": "Compare",
+        "chooseAgent": "Choose an agent",
+        "removeAgent": "Remove agent",
+        "addAgent": "Add agent",
+        "prompt": "Prompt",
+        "promptPlaceholder": "What should every agent do?",
+        "hint": "Sent to every agent as soon as its worktree is ready. All worktrees start from the same commit.",
+        "agents": "Agents",
+        "create": "Create {{value0}} worktrees"
       }
     },
     "JiraIssueWorkspace": {
@@ -27356,6 +27370,25 @@
         "moreFailures": "…and {{count}} more",
         "addedCount_other": "Added {{count}} files"
       }
+    },
+    "comparison": {
+      "close": "Close comparison",
+      "refresh": "Refresh changes",
+      "keepHint": "Keeping one asks before removing the other worktrees. Nothing is merged or pushed.",
+      "failedToStart": "Failed to start",
+      "waiting": "Waiting for the first worktree",
+      "missing": "Never started, or its worktree was removed",
+      "changesUnavailable": "Changes unavailable",
+      "noChanges": "No changes",
+      "changedFiles_one": "{{count}} file changed",
+      "changedFiles_other": "{{count}} files changed",
+      "run": "Run {{value0}}",
+      "retry": "Retry",
+      "open": "Open",
+      "viewChanges": "View changes",
+      "keep": "Keep only this",
+      "openBadge": "Open comparison",
+      "failedToStartBecause": "Failed to start: {{value0}}"
     }
   },
   "dashboardPopout": {
@@ -36394,7 +36427,10 @@
     "usage": {
       "blockedUntilReset": "Blocked until the {{window}} limit resets in {{duration}}",
       "blockedUntilResetUnknown": "Blocked until the {{window}} limit resets",
-      "cursorModelsPool": "Cursor Models"
+      "cursorModelsPool": "Cursor Models",
+      "paceLasts": "On pace to last until the reset",
+      "paceRunsOut": "At this pace, runs out around {{time}}",
+      "evenUse": "Even use by now: {{usage}}"
     }
   },
   "files": {
@@ -36942,6 +36978,40 @@
       "gitMissing": "Git for Windows is not installed. Install it from git-scm.com, then check again.",
       "recordsUnreadable": "Orca couldn’t read this repository’s worktree records at {{path}}. Make sure the folder is reachable, then check again.",
       "failed": "Orca couldn’t check whether this project has workspaces inside WSL."
+    }
+  },
+  "agents": {
+    "custom": {
+      "editTitle": "Edit agent",
+      "addTitle": "Add an agent",
+      "trust": "Orca runs this command with your account’s access to this computer. Only add an agent you trust.",
+      "name": "Name",
+      "command": "Command",
+      "commandHint": "A program on your PATH or its full path. Put each argument in its own row.",
+      "arguments": "Arguments",
+      "environment": "Environment variables",
+      "permissions": "New chats start in Ask, where Orca shows each permission the agent requests. An agent that doesn’t request permission acts without asking.",
+      "programChanged": "Chats started with the previous command or arguments won’t continue with these. Start a new chat after saving.",
+      "cancel": "Cancel",
+      "save": "Save changes",
+      "add": "Add agent",
+      "removeTitle": "Remove {{name}}?",
+      "removeDescription": "Its command and saved environment variables are deleted. You can still read its chats, but not continue them.",
+      "remove": "Remove",
+      "editNamed": "Edit {{name}}",
+      "edit": "Edit",
+      "removeNamed": "Remove {{name}}",
+      "enableNamed": "Offer {{name}} for new chats",
+      "title": "Custom agents",
+      "description": "Chat with any agent that speaks the Agent Client Protocol (ACP) on this computer.",
+      "searchCustom": "custom",
+      "searchAdd": "add agent",
+      "secretsUnavailable": "This computer can’t encrypt saved values right now, so the agent was not saved. Remove its environment variables or unlock the system keychain.",
+      "tooMany": "Remove an agent before adding another.",
+      "notFound": "This agent was already removed.",
+      "saveFailed": "Could not save this agent.",
+      "chatOnly": "{{agent}} only runs in a chat, which this workspace can’t open right now.",
+      "commandMissing": "Orca can’t find this command. Check its name or enter its full path."
     }
   }
 }

@@ -11,7 +11,11 @@ import {
   rowStatusLabel,
   entrySetupLabel
 } from '../../agent/launch-menu/agent-menu-row-presentation'
-import { getAgentCatalog, type AgentCatalogEntry } from '@/lib/agent-catalog/agent-catalog'
+import {
+  getAgentCatalog,
+  getAgentLabel,
+  type AgentCatalogEntry
+} from '@/lib/agent-catalog/agent-catalog'
 import type { NewTabAgentMenuRow } from '../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
 import { normalizeMatchQuery, tokenizeMatchValue } from './query-token-match'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
@@ -56,7 +60,7 @@ export function buildTabAgentLaunchOptions(
 ): TabAgentLaunchOption[] {
   return agents.map((agent) => {
     const entry = getCatalogEntry(agent)
-    const label = entry?.label ?? agent
+    const label = getAgentLabel(agent)
     const aliases = new Set<string>([
       normalizeAgentAlias(agent),
       normalizeAgentAlias(label),

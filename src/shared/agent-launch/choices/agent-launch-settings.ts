@@ -53,6 +53,7 @@ export type AgentLaunchSettingsSource = Partial<
     | 'agentDefaultEnv'
     | 'agentPermissionDefault'
     | 'agentPermissionOverrides'
+    | 'agentPermissionUntouched'
     | 'nativeChatPermissionMode'
     | 'terminalWindowsShell'
   >

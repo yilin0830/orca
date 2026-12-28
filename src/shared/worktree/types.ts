@@ -3,6 +3,7 @@ import type { WorktreeCatalogVersion } from './catalog/catalog-version'
 import type { AutomationExecutionTargetType } from '../automations/automation-definition'
 import type { TaskSourceContext } from '../work-items/task-source-context'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
+import type { WorktreeComparison } from './comparison/worktree-comparison'
 import type { DiffComment, MobileDiffReviewState } from '../file-review/diff-comment-types'
 import type { EphemeralVmCheckoutMode } from '../workspace-setup/orca-yaml-hook-types'
 import type { BuiltInWorktreeVisibilitySourceId } from '../repository/repo-types'
@@ -151,6 +152,8 @@ export type Worktree = {
   createdAt?: number
   /** Seed a replacement terminal with the original agent after every visible surface has closed. */
   createdWithAgent?: TuiAgent
+  /** The comparison this worktree is a run of, stamped at create. */
+  comparison?: WorktreeComparison
   /** Awaiting a first-agent-message branch/title rename. */
   pendingFirstAgentMessageRename?: boolean
   /** Last auto-rename generation failure for the badge; null/undefined covers unattempted, successful and benign skips. */

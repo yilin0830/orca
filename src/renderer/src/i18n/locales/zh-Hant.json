@@ -23211,7 +23211,8 @@
         "useOwnSettings": "使用此代理程式自己的設定",
         "saveError": "無法變更權限。請再試一次。",
         "overridePrecedence": "個別代理程式的權限可以覆寫此開關。",
-        "ownSettingsDescription": "關閉時會使用各代理程式自己的設定。個別代理程式的權限可以覆寫此開關。"
+        "ownSettingsDescription": "關閉時會使用各代理程式自己的設定。個別代理程式的權限可以覆寫此開關。",
+        "askDescription": "關閉時，代理程式在執行命令或編輯檔案前會先詢問。Orca 無法設為先詢問的代理程式會使用自己的設定。個別代理程式的權限可以覆寫此開關。"
       },
       "agentStep": {
         "worksInChat": "可在聊天介面中使用",
@@ -26936,6 +26937,19 @@
         "yamlSource": "orca.yaml",
         "bothSources": "orca.yaml + 本機",
         "localSource": "本機設定"
+      },
+      "comparison": {
+        "linkedItem": "移除已連結的項目才能比較",
+        "switchHint": "把同一個提示詞傳給多個代理程式，各自使用自己的工作樹",
+        "switch": "比較",
+        "chooseAgent": "選擇代理程式",
+        "removeAgent": "移除代理程式",
+        "addAgent": "新增代理程式",
+        "prompt": "提示詞",
+        "promptPlaceholder": "每個代理程式要做什麼？",
+        "hint": "工作樹準備好後就會傳給每個代理程式。所有工作樹都從同一個提交開始。",
+        "agents": "代理程式",
+        "create": "建立 {{value0}} 個工作樹"
       }
     },
     "JiraIssueWorkspace": {
@@ -27333,6 +27347,24 @@
         "addedCount_other": "已加入 {{count}} 個檔案",
         "moreFailures": "…還有 {{count}} 個"
       }
+    },
+    "comparison": {
+      "close": "關閉比較",
+      "refresh": "重新整理變更",
+      "keepHint": "只保留一個時，移除其他工作樹前會先詢問。不會合併或推送任何內容。",
+      "failedToStart": "無法啟動",
+      "waiting": "等待第一個工作樹",
+      "missing": "從未啟動，或其工作樹已移除",
+      "changesUnavailable": "無法取得變更",
+      "noChanges": "沒有變更",
+      "changedFiles_other": "{{count}} 個檔案已變更",
+      "run": "執行 {{value0}}",
+      "retry": "重試",
+      "open": "開啟",
+      "viewChanges": "檢視變更",
+      "keep": "只保留這個",
+      "openBadge": "開啟比較",
+      "failedToStartBecause": "無法啟動：{{value0}}"
     }
   },
   "dashboardPopout": {
@@ -36451,7 +36483,10 @@
     "usage": {
       "blockedUntilReset": "已封鎖，{{window}} 限額將在 {{duration}} 後重設",
       "blockedUntilResetUnknown": "已封鎖，直到 {{window}} 限額重設",
-      "cursorModelsPool": "Cursor 模型"
+      "cursorModelsPool": "Cursor 模型",
+      "paceLasts": "依目前速度，可以用到重設",
+      "paceRunsOut": "依目前速度，約 {{time}} 用完",
+      "evenUse": "平均使用到現在應為：{{usage}}"
     }
   },
   "wslHostWindowsDriveFolder": {
@@ -36796,5 +36831,39 @@
   "resetUndo": {
     "message": "{{setting}} 已重設為預設值",
     "undo": "復原"
+  },
+  "agents": {
+    "custom": {
+      "editTitle": "編輯代理程式",
+      "addTitle": "新增代理程式",
+      "trust": "Orca 會以你的帳號權限在這台電腦上執行這個命令。只新增你信任的代理程式。",
+      "name": "名稱",
+      "command": "命令",
+      "commandHint": "PATH 上的程式，或它的完整路徑。每個引數各放一列。",
+      "arguments": "引數",
+      "environment": "環境變數",
+      "permissions": "新聊天一開始會先詢問，Orca 會顯示代理程式要求的每一項權限。不要求權限的代理程式會直接動作，不會詢問。",
+      "programChanged": "用先前的命令或引數開始的聊天無法以新設定繼續。儲存後請開始新聊天。",
+      "cancel": "取消",
+      "save": "儲存變更",
+      "add": "新增代理程式",
+      "removeTitle": "要移除 {{name}} 嗎？",
+      "removeDescription": "會刪除它的命令和已儲存的環境變數。你仍可閱讀它的聊天，但無法繼續。",
+      "remove": "移除",
+      "editNamed": "編輯 {{name}}",
+      "edit": "編輯",
+      "removeNamed": "移除 {{name}}",
+      "enableNamed": "在新聊天中提供 {{name}}",
+      "title": "自訂代理程式",
+      "description": "與這台電腦上任何支援 Agent Client Protocol (ACP) 的代理程式聊天。",
+      "searchCustom": "自訂",
+      "searchAdd": "新增代理程式",
+      "secretsUnavailable": "這台電腦目前無法加密儲存的值，所以沒有儲存這個代理程式。請移除它的環境變數，或解鎖系統鑰匙圈。",
+      "tooMany": "請先移除一個代理程式再新增。",
+      "notFound": "這個代理程式已經移除。",
+      "saveFailed": "無法儲存這個代理程式。",
+      "chatOnly": "{{agent}} 只能在聊天中執行，而這個工作區目前無法開啟聊天。",
+      "commandMissing": "Orca 找不到這個命令。請檢查名稱，或輸入完整路徑。"
+    }
   }
 }

@@ -1,4 +1,5 @@
-import type { TuiAgent } from './tui-agent'
+import { agentTable, isCustomAcpAgentId } from './custom-acp-agent'
+import type { BuiltInTuiAgent, TuiAgent } from './tui-agent'
 import {
   getOrcaCliCommandNameForPlatform,
   skipsLinuxOrcaCliRename
@@ -14,7 +15,7 @@ function resolveTuiAgentConfig(source: TuiAgentConfigSource): TuiAgentConfig {
   }
 }
 
-const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
+const TUI_AGENT_CONFIG_SOURCE: Record<BuiltInTuiAgent, TuiAgentConfigSource> = {
   claude: {
     detectCmd: 'claude',
     promptInjectionMode: 'argv',
@@ -353,18 +354,34 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   ollama: { detectCmd: 'ollama', promptInjectionMode: 'stdin-after-start', chatOnly: true }
 }
 
-export const TUI_AGENT_CONFIG: Record<TuiAgent, TuiAgentConfig> = Object.fromEntries(
-  Object.entries(TUI_AGENT_CONFIG_SOURCE).map(([agent, source]) => [
-    agent,
-    resolveTuiAgentConfig(source)
-  ])
-) as Record<TuiAgent, TuiAgentConfig>
+// User-defined agents only chat, so they have no terminal command to run or recognize.
+const CHAT_ONLY_AGENT_CONFIG = resolveTuiAgentConfig({
+  detectCmd: '',
+  promptInjectionMode: 'argv'
+})
 
-export function isTuiAgent(value: unknown): value is TuiAgent {
+export const TUI_AGENT_CONFIG = agentTable(
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: maps every key of the exhaustive source table.
+  Object.fromEntries(
+    Object.entries(TUI_AGENT_CONFIG_SOURCE).map(([agent, source]) => [
+      agent,
+      resolveTuiAgentConfig(source)
+    ])
+  ) as Record<BuiltInTuiAgent, TuiAgentConfig>,
+  () => CHAT_ONLY_AGENT_CONFIG
+)
+
+/** A built-in agent; `isCustomAcpAgentId` recognizes the ones the user defined. */
+export function isTuiAgent(value: unknown): value is BuiltInTuiAgent {
   return typeof value === 'string' && Object.hasOwn(TUI_AGENT_CONFIG, value)
 }
 
-/** Has a chat but no terminal agent, so nothing may start or recognize one. */
+/** For surfaces that only need an agent's name and chat; one the user defined has no terminal. */
+export function isTuiOrCustomAgent(value: unknown): value is TuiAgent {
+  return isTuiAgent(value) || isCustomAcpAgentId(value)
+}
+
+/** A built-in with a chat but no terminal agent, so nothing may start or recognize one. */
 export function isChatOnlyAgent(agent: unknown): boolean {
   return isTuiAgent(agent) && TUI_AGENT_CONFIG[agent].chatOnly === true
 }

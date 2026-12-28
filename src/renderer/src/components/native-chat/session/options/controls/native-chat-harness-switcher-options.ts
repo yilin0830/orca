@@ -1,5 +1,5 @@
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { isTuiOrCustomAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { AgentDedicatedChoices } from '../../../../../../../shared/agent-launch/choices/agent-launch-choices'
 import type {
   AgentPickerDraft,
@@ -81,7 +81,7 @@ export function harnessSwitcherValue(
         })
       )
   const agent = picked?.agent ?? activeAgent
-  if (!isTuiAgent(agent)) {
+  if (!isTuiOrCustomAgent(agent)) {
     return undefined
   }
   return { agent, surface: 'chat', choices: { ...(model ? { model } : {}), options } }
@@ -204,7 +204,7 @@ export function buildHarnessSwitcherChatEntries(
       entry.agent === selectedAgent
   )
   const listed =
-    isTuiAgent(activeAgent) && !filtered.some((entry) => entry.agent === activeAgent)
+    isTuiOrCustomAgent(activeAgent) && !filtered.some((entry) => entry.agent === activeAgent)
       ? [
           {
             agent: activeAgent,

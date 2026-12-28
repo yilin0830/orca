@@ -1,9 +1,9 @@
-import type { TopLevelView } from '../../../../../shared/ui-chrome/ui-chrome-types'
+import type { UiViewHistory } from '@/store/slices/ui/ui-slice-contract-core'
 import type { ChunkedStoreApi } from '../../create-chunked-store'
 import type { AppState } from '../../types'
 
 /** Sidebar companion drawers belong to the page they opened on; returning to Workspaces keeps them. */
-export function isPageNavigation(previous: TopLevelView, next: TopLevelView): boolean {
+export function isPageNavigation(previous: UiViewHistory, next: UiViewHistory): boolean {
   return next !== previous && next !== 'terminal'
 }
 

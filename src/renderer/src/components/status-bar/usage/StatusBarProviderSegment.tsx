@@ -52,8 +52,7 @@ import {
 } from '../../../../../shared/agent-usage/display/grouped-usage-pool'
 import { useResetCountdownClock } from '@/components/status-bar/usage/useResetCountdownClock'
 import { useNow } from '@/lib/window-activity/use-now'
-
-const CALM_STALE_USAGE_MAX_AGE_MS = 30 * 60_000
+import { STALE_USAGE_READING_MS } from '#shared/agent-usage/display/usage-pace'
 
 function WindowLabel({
   w,
@@ -360,7 +359,7 @@ export function ProviderSegment({
     earlierReading !== null ||
     (p.status === 'error' &&
       !isUsageStatusNotice(p) &&
-      (!calm || calmClock - p.updatedAt > CALM_STALE_USAGE_MAX_AGE_MS))
+      (!calm || calmClock - p.updatedAt > STALE_USAGE_READING_MS))
   const showBalance =
     isExtraUsageActive(p) || (sections.length > 0 && isSpendWithoutLimit(p.extraUsage))
   const showGroupedPools =

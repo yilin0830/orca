@@ -6,6 +6,7 @@ import {
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { subscribeRuntimeRpc } from '../../rpc/subscriptions/runtime-rpc-subscribe'
 import { createListenerSet } from '../../../../../shared/collections/listener-set'
+import { relistChangedCustomAgents } from './host-structured-agents'
 
 /** One agent-health projection per host/runtime/pairing serves all workspace menus. Restart/re-pair needs a new answer; reconnect/lost readers retain received snapshots. Initial failure has no roster and differs from a received empty frame. */
 export type HostStructuredAgentAvailability =
@@ -41,7 +42,11 @@ function availabilityKey(
   return [executionHostId, runtimeId ?? '', pairingRevision ?? ''].join('\u0000')
 }
 
-function open(key: string, resource: Resource, target: RuntimeClientTarget): void {
+function open(
+  key: string,
+  resource: Resource,
+  { target, runtimeId }: HostStructuredAgentAvailabilityOwner
+): void {
   const { promise, resolve: settled } = Promise.withResolvers<void>()
   resource.first = promise
   let unsubscribe: (() => void) | null = null
@@ -55,6 +60,7 @@ function open(key: string, resource: Resource, target: RuntimeClientTarget): voi
   const settle = (byAgent: ReadonlyMap<string, AgentSessionAgentAvailability>): void => {
     settled()
     resource.model = { state: 'received', byAgent }
+    relistChangedCustomAgents(resource.executionHostId, runtimeId, byAgent.keys())
     listeners.notify()
   }
   const lose = (): void => {
@@ -108,7 +114,7 @@ export function acquireHostStructuredAgentAvailability(
     resources.set(key, resource)
   }
   if (!resource.close) {
-    open(key, resource, owner.target)
+    open(key, resource, owner)
   }
   const held = resource
   held.holders += 1

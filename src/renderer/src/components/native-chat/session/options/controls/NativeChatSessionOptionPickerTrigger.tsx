@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
-import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { isTuiOrCustomAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 
 export function NativeChatSessionOptionPickerTrigger({
   triggerRef,
@@ -58,7 +58,7 @@ export function NativeChatSessionOptionPickerTrigger({
           >
             {/* Why: -mx-0.5 keeps the px-1.5 inset a direct svg child used to give xs buttons. */}
             <span data-composer-label className="-mx-0.5 flex min-w-0 items-center gap-1">
-              {props.agentIcon && isTuiAgent(props.agentIcon) ? (
+              {props.agentIcon && isTuiOrCustomAgent(props.agentIcon) ? (
                 <span
                   data-agent-icon={props.agentIcon}
                   aria-hidden
@@ -79,7 +79,7 @@ export function NativeChatSessionOptionPickerTrigger({
               <span className="grid size-full place-items-center">
                 {!props.compactAgentIcon ? (
                   <SlidersHorizontal className="size-3.5" />
-                ) : isTuiAgent(props.compactAgentIcon) ? (
+                ) : isTuiOrCustomAgent(props.compactAgentIcon) ? (
                   <AgentVariantIcon agent={props.compactAgentIcon} size={14} className="size-3.5" />
                 ) : (
                   <AgentTypeIcon

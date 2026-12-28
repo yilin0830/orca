@@ -1,4 +1,8 @@
-import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
+import type {
+  BuiltInTuiAgent,
+  TuiAgent
+} from '../../../../src/shared/agent-launch/catalog/tui-agent'
+import { isTuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent-config'
 import type {
   CreateSparseCheckoutRequest as WorkspaceCreateSparseCheckout,
   SetupDecision as WorkspaceCreateSetupDecision
@@ -67,10 +71,11 @@ export type RepoChoices = Pick<WorkspaceCreateParams, 'selectedGitMemberIds' | '
 
 // Send agent ids so the host applies launch flags and quoting; legacy create retains them while agent.launch strips them to choose a surface.
 export function startupAgentCreateFields(agentId: TuiAgent | undefined): {
-  startupAgent?: TuiAgent
-  createdWithAgent?: TuiAgent
+  startupAgent?: BuiltInTuiAgent
+  createdWithAgent?: BuiltInTuiAgent
 } {
-  if (!agentId) {
+  // One the user defined has no terminal to start with a workspace.
+  if (!isTuiAgent(agentId)) {
     return {}
   }
   return { startupAgent: agentId, createdWithAgent: agentId }
@@ -105,7 +110,7 @@ export function buildTaskWorkspaceCreateParams(args: {
     nameIsAutoManaged = true
   } = args
   const shouldLaunchAgent = agent !== 'blank'
-  const createdWithAgent = shouldLaunchAgent ? (agent as TuiAgent) : undefined
+  const createdWithAgent = isTuiAgent(agent) ? agent : undefined
   const comment = note?.trim()
   // Retain provenance so the host distinguishes deliberate names from generated titles.
   const sourceName =

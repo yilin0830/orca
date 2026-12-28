@@ -39,6 +39,7 @@ import {
   quickWorkspacePickerInputs
 } from '@/lib/workspace/creation/quick-workspace-agent-selection'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
+import { useComposerComparison } from '../comparison/use-composer-comparison'
 import {
   pickQuickWorkspaceAgent,
   resolveQuickWorkspaceAgentSelection
@@ -210,7 +211,27 @@ function QuickTabBody({
       : undefined
   const quickAgentSurface = quickAgentPick.agent === quickAgent ? quickAgentPick.surface : undefined
   const launchSelection = observation.selectionFor(quickAgent, quickAgentSurface)
-  const createDisabled = formDisabled || !launchSelection.ready
+  const composerExecutionHostId =
+    observation.model.state === 'settled'
+      ? observation.model.pickerContext?.executionHostId
+      : launchWorkspace.executionHostId
+  const isFolderWorkspaceTarget =
+    cardProps.projectOptions.find((option) => option.id === cardProps.selectedProjectId)?.kind ===
+    'project-group'
+  const comparison = useComposerComparison({
+    target: {
+      isGitWorktree: !isFolderWorkspaceTarget && launchWorkspace.kind === 'git-worktree',
+      projectId: cardProps.selectedRepoProjectId,
+      executionHostId: composerExecutionHostId,
+      isVm: Boolean(cardProps.selectedEphemeralVmRecipeId)
+    },
+    linkedItem: Boolean(cardProps.linkedWorkItem),
+    observation,
+    quickPick: { ...quickAgentPick, agent: quickAgent },
+    detectedAgents: chipAgentIds
+  })
+  const createDisabled =
+    formDisabled || !(comparison.enabled ? comparison.ready : launchSelection.ready)
 
   const handleQuickAgentChange = useCallback(
     (
@@ -228,6 +249,10 @@ function QuickTabBody({
   const createNow = useCallback(async (): Promise<void> => {
     // A preset edit can start while Create waits for emoji shortcodes.
     if (createDisabled || composerRef.current?.hasAttribute('data-sparse-preset-editing')) {
+      return
+    }
+    if (comparison.enabled) {
+      await submitQuick(comparison.runs[0]?.agent ?? null, { comparison: comparison.submission() })
       return
     }
     await submitQuick(quickAgent, {
@@ -272,6 +297,7 @@ function QuickTabBody({
       )
     })
   }, [
+    comparison,
     composerRef,
     createDisabled,
     quickAgent,
@@ -295,28 +321,26 @@ function QuickTabBody({
     selectAddedProjectRepo,
     selectAddedProjectGroup
   })
-  const isFolderWorkspaceTarget =
-    cardProps.projectOptions.find((option) => option.id === cardProps.selectedProjectId)?.kind ===
-    'project-group'
   const primaryActionLabel = isFolderWorkspaceTarget
     ? getFolderWorkspacePrimaryActionLabel(t)
-    : cardProps.selectedRepoIsGit
-      ? t('auto.components.NewWorkspaceComposerModal.createWorktree', 'Create worktree')
-      : t('auto.components.NewWorkspaceComposerModal.createWorkspace', 'Create workspace')
+    : comparison.enabled
+      ? t('components.newWorkspace.comparison.create', 'Create {{value0}} worktrees', {
+          value0: comparison.runs.length
+        })
+      : cardProps.selectedRepoIsGit
+        ? t('auto.components.NewWorkspaceComposerModal.createWorktree', 'Create worktree')
+        : t('auto.components.NewWorkspaceComposerModal.createWorkspace', 'Create workspace')
 
   // Let Radix own Escape for the topmost layer. This dialog auto-focuses input, so page-style blur-first handling swallowed its first Escape.
   const nestedDialogOpen =
     agentSettingsOpen || addProject.addProjectOpen || addProject.nestedDialogCount > 0
   useComposerSubmitShortcut({ composerRef, createBlocked, handleCreate, nestedDialogOpen })
 
-  const hasUnsavedDraft = hasComposerModalUnsavedDraft(cardProps, modalData, pickerDraft)
+  const hasUnsavedDraft =
+    hasComposerModalUnsavedDraft(cardProps, modalData, pickerDraft) ||
+    comparison.prompt.trim() !== ''
   const handleManageProjects = useManageProjectsSettingsAction(hasUnsavedDraft)
   const handleManageHosts = useManageHostsSettingsAction(hasUnsavedDraft)
-  const composerExecutionHostId =
-    observation.model.state === 'settled'
-      ? observation.model.pickerContext?.executionHostId
-      : launchWorkspace.executionHostId
-
   return (
     <>
       <DialogHeader className="gap-1">
@@ -355,6 +379,7 @@ function QuickTabBody({
         }
         onQuickAgentChange={handleQuickAgentChange}
         {...cardProps}
+        comparison={comparison}
         pendingEmojiShortcodes={pendingEmojiShortcodes}
         projectLocked={modalData.lockProject === true}
         // Chips list offered agents, keeping a pick whose chat is still being learned.

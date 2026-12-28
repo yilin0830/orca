@@ -75,7 +75,7 @@ export async function resolveDirectWorkItemAgent(args: {
 }): Promise<{ agent: TuiAgent | null; unavailable: boolean; store: AppState }> {
   // Why: the new workspace's own host answers; a paired server's project must not probe this client.
   const workspace = worktreeLaunchWorkspace(args.worktreeId)
-  const ids = (
+  const ids: TuiAgent[] = (
     await ensureDetectedAgentsForNewWorktree(args.latestStore, args.worktreeId, args.repoHost)
   ).filter(isTuiAgent)
   const current = useAppStore.getState()

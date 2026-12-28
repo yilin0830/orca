@@ -173,6 +173,8 @@ function createWebPreloadApi(): Omit<Partial<PreloadApi>, 'settings' | 'plugins'
       resolveMappedDrivePath: () => Promise.resolve(null),
       resolveDriveMountPaths: () => Promise.resolve({})
     },
+    // Explicit undefined keeps the fallback from offering a browser commands that run on the host.
+    customAcpAgents: undefined,
     // Desktop-only: a web client never owns a WSL move's desktop stores.
     wslMove: {
       listPendingRendererRewrites: () => Promise.resolve([]),

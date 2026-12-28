@@ -6,6 +6,7 @@ import {
   resolveAgentPermission,
   type AgentPermissionSettings
 } from './tui-agent-permission-choice'
+import { isCustomAcpAgentId } from '../catalog/custom-acp-agent'
 import { isTuiAgent } from '../catalog/tui-agent-config'
 import type { TuiAgent } from '../catalog/tui-agent'
 
@@ -86,6 +87,10 @@ function resolveConfiguredPermission(
 ): ResolvedNewChatPermission | null {
   if (!support) {
     return null
+  }
+  // The all-agents default was chosen for agents Orca knows, so it never widens one it doesn't.
+  if (isCustomAcpAgentId(agent)) {
+    return { choice: 'ask', fellBackFrom: null }
   }
   const configured =
     isTuiAgent(agent) && hasTypedAgentPermission(settings)

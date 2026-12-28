@@ -231,7 +231,7 @@ function DefaultAgentAction(): React.JSX.Element {
       return
     }
     void updateSettings({
-      ...applyAllAgentsPermission(settings, enabled ? 'full-access' : 'own'),
+      ...applyAllAgentsPermission(settings, enabled ? 'full-access' : 'ask'),
       ...onboardingChatPermissionSetting(settings.nativeChatPermissionMode, enabled, true)
     })
   }

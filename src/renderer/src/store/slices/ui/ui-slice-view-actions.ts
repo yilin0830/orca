@@ -194,6 +194,15 @@ export function createUiViewActions(set: AppStoreSet, get: AppStoreGet): Partial
       set((state) => ({
         activeView: state.previousViewBeforePlugins
       })),
+    comparisonPageId: null,
+    openComparisonPage: (comparisonId) =>
+      // Clearing the shown creation keeps a run that finishes later from taking the user off the page.
+      set({
+        activeView: 'comparison',
+        comparisonPageId: comparisonId,
+        activePendingCreationId: null
+      }),
+    closeComparisonPage: () => set({ activeView: 'terminal' }),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
   }

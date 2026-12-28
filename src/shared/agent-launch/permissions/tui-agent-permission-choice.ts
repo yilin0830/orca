@@ -25,6 +25,8 @@ export type AgentPermissionGlobalSettings = {
   agentPermissionDefault?: AgentPermissionChoice
   /** Agents given their own permission instead of the all-agents one. */
   agentPermissionOverrides?: Partial<Record<TuiAgent, AgentPermissionChoice>>
+  /** True until anything writes a permission; absent on profiles saved when full access was the default. */
+  agentPermissionUntouched?: boolean
 }
 
 export function isAgentPermissionChoice(value: unknown): value is AgentPermissionChoice {
@@ -142,7 +144,7 @@ export function normalizeAgentPermissionOverrides(
 export function applyAllAgentsPermission(
   settings: AgentPermissionSettings,
   choice: AgentPermissionChoice
-): Required<AgentPermissionSettings> {
+): Required<Omit<AgentPermissionSettings, 'agentPermissionUntouched'>> {
   const overrides = { ...settings.agentPermissionOverrides }
   if (choice === 'auto') {
     for (const agent of PERMISSION_CHOICE_AGENTS) {

@@ -8,6 +8,7 @@ import { RUNTIME_NAVIGATION_TARGETS } from '../../remote-runtime/session-graph/r
 import { sleepingAgentLaunchConfigSchema } from '../../workspace-session/workspace-session-sleeping-agents'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 import { AgentArgs, LaunchPreferences } from '../terminal/agent-session-params'
+import { WorktreeComparisonSchema } from '../../worktree/comparison/worktree-comparison'
 import { LaunchSourceParam } from '../agent-launch/launch-source-param'
 import { CrossStoreParentRefSchema, WorkspaceBotOwnerSchema } from './cross-store-parent-params'
 import {
@@ -171,6 +172,8 @@ export const WorktreeCreate = lazyZodSchema(() =>
         .unknown()
         .transform((value) => (isTuiAgent(value) ? value : undefined))
         .optional(),
+      /** Sent only to hosts advertising worktree.create.comparison.v1; older hosts strip it. */
+      comparison: WorktreeComparisonSchema.optional(),
       // The agent the client starts after the create; only checked before it, so the host still opens the first terminal.
       agentStartedLater: z
         .unknown()

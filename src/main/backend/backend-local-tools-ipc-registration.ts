@@ -1,6 +1,7 @@
 import {
   AVATAR_GENERATION_IPC_CHANNELS,
   BACKEND_LOCAL_TOOLS_IPC_INVOKE_CHANNELS,
+  CUSTOM_ACP_AGENT_IPC_CHANNELS,
   PREFLIGHT_IPC_CHANNELS
 } from '#shared/backend/backend-local-tools-ipc-channels'
 import type { AgentHookIpcRegistrar } from '../ipc/agent-hooks/agent-hooks'
@@ -16,7 +17,7 @@ export type RegisterBackendLocalToolsIpcOptions = {
   store: Store
 }
 
-/** Registers agent detection, agent CLI auto-update, avatar generation, and WSL distro check handlers in the desktop backend. */
+/** Registers agent detection, agent CLI auto-update, user-defined agent, avatar generation, and WSL distro check handlers in the desktop backend. */
 export function registerBackendLocalToolsIpcHandlers(
   options: RegisterBackendLocalToolsIpcOptions
 ): () => void {
@@ -31,6 +32,10 @@ export function registerBackendLocalToolsIpcHandlers(
     const { registerAvatarGenerationHandlers } =
       await import('../avatar-generation/avatar-generation-ipc')
     registerAvatarGenerationHandlers(() => runtime.getCommitMessageAgentEnvironmentResolvers(), ipc)
+  })
+  registerLazyBackendIpcGroup(registrar, CUSTOM_ACP_AGENT_IPC_CHANNELS, async (ipc) => {
+    const { registerCustomAcpAgentHandlers } = await import('../ipc/settings/custom-acp-agents')
+    registerCustomAcpAgentHandlers(ipc)
   })
   registerWslDistroUnregisteredHandler(registrar)
   const disposeAgentCliAutoUpdate = registerAgentCliAutoUpdate(runtime, store, registrar)

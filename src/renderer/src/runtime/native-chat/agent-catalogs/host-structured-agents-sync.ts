@@ -3,6 +3,7 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
+import type { CustomAcpAgentsState } from '#shared/custom-acp-agents/custom-acp-agent-definition'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { lastVerifiedRuntimeStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { useAppStore } from '@/store/index'
@@ -17,6 +18,7 @@ import {
 import type { AppState } from '@/store/types'
 import {
   forgetHostStructuredAgents,
+  learnCustomAgentNames,
   loadHostStructuredAgents,
   readHostStructuredAgentsForRuntime,
   retainHostStructuredAgents
@@ -67,10 +69,21 @@ function syncPairedHosts(statuses: RuntimeStatuses): void {
   retainHostStructuredAgents(hostIds)
 }
 
+function followCustomAgentNames(): (() => void) | undefined {
+  const learn = ({ agents, removed }: CustomAcpAgentsState): void =>
+    learnCustomAgentNames([...removed, ...agents])
+  void window.api.customAcpAgents
+    ?.list()
+    .then(learn)
+    .catch((error: unknown) => console.warn('[custom-acp-agents] names not read', error))
+  return window.api.customAcpAgents?.onChanged(learn)
+}
+
 /** Read registered agents when structured chat is in use and host capabilities arrive; paired runtime changes re-read. Local Chat | CLI choice and capability changes retry early unknown reads. Returns unsubscribe. */
 export function installHostStructuredAgentsSync(): () => void {
   const initial = useAppStore.getState()
   const hostStatuses = runtimeStatusSubscriptionsFor(useAppStore)
+  const stopNames = followCustomAgentNames()
   void syncLocalHost(initial.settings)
   if (launchesMayOpenChats(initial)) {
     syncPairedHosts(hostStatuses.readStatuses())
@@ -104,6 +117,7 @@ export function installHostStructuredAgentsSync(): () => void {
     }
   })
   return () => {
+    stopNames?.()
     stopLocal()
     stopStatuses()
     stopStore()

@@ -23,7 +23,7 @@ import {
   nativeChatTextAttachmentParts
 } from '#shared/native-chat/attachments/native-chat-text-attachment-references'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
-import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import { isTuiOrCustomAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { getFolderWorkspaceHostId } from '#shared/folder-workspaces/folder-workspace-host-id'
 import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
@@ -130,7 +130,7 @@ export function movedProjectChatAction(
   { agent, sessionId }: { agent: string; sessionId: string },
   t: Translate = translate
 ): { label: string; primary: true; onClick: () => void } | undefined {
-  if (!workspaceKey || !hostId || !isTuiAgent(agent)) {
+  if (!workspaceKey || !hostId || !isTuiOrCustomAgent(agent)) {
     return undefined
   }
   return {
