@@ -3,6 +3,7 @@ import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { OllamaStatusError, requestOllamaJson } from './ollama-client'
 import type { OllamaEndpoint } from './ollama-endpoint'
+import { ollamaThinkingSchema, type OllamaThinking } from './ollama-thinking'
 
 const MAX_MODELS = 300
 const DESCRIBE_CONCURRENCY = 4
@@ -28,11 +29,23 @@ const tagsSchema = lazyZodSchema(() =>
 )
 
 const showSchema = lazyZodSchema(() =>
-  remoteSchema.extend({ capabilities: z.array(z.string()).nullish() })
+  remoteSchema.extend({
+    capabilities: z.array(z.string()).nullish(),
+    // Levels Orca can't read cost the picker, not the chat.
+    thinking: ollamaThinkingSchema.nullish().catch(null)
+  })
 )
 
-export type OllamaModel = { name: string; description?: string }
-export type OllamaModelDetails = { remote: boolean; capabilities: readonly string[] | null }
+export type OllamaModel = {
+  name: string
+  description?: string
+  thinking: OllamaThinking | null
+}
+export type OllamaModelDetails = {
+  remote: boolean
+  capabilities: readonly string[] | null
+  thinking: OllamaThinking | null
+}
 
 export class OllamaModelMissingError extends Error {
   constructor(model: string) {
@@ -62,7 +75,8 @@ export async function describeOllamaModel(
     })
     return {
       remote: isOllamaCloudModel({ ...shown, name }),
-      capabilities: shown.capabilities ?? null
+      capabilities: shown.capabilities ?? null,
+      thinking: shown.thinking ?? null
     }
   } catch (error) {
     throw error instanceof OllamaStatusError && error.status === 404
@@ -82,7 +96,9 @@ export async function listOllamaChatModels(
     // A model that can't be described stays listed; the prompt checks it again.
     const details = await describeOllamaModel(endpoint, model.name, signal).catch(() => null)
     const chats = details?.capabilities?.includes('completion') ?? true
-    return details?.remote || !chats ? null : { name: model.name, ...modelDescription(model) }
+    return details?.remote || !chats
+      ? null
+      : { name: model.name, ...modelDescription(model), thinking: details?.thinking ?? null }
   })
   return described.filter((model) => model !== null)
 }

@@ -23,6 +23,12 @@ import { resolveOllamaEndpoint, type OllamaEndpoint } from './ollama-endpoint'
 import { describeOllamaModel, listOllamaChatModels } from './ollama-models'
 import { OLLAMA_MODELS_METHOD } from './ollama-model-listing'
 import {
+  ollamaThink,
+  ollamaThinkingLevels,
+  pickedThinkingLevel,
+  type OllamaThinkingLevels
+} from './ollama-thinking'
+import {
   ollamaConversationStore,
   type OllamaConversationStore,
   type StoredOllamaMessage
@@ -30,6 +36,7 @@ import {
 
 const RUNNING_TIMEOUT_MS = 2_000
 const MODEL_OPTION = 'model'
+const THINKING_OPTION = 'thinking'
 
 const runningSchema = lazyZodSchema(() =>
   z.object({
@@ -38,11 +45,15 @@ const runningSchema = lazyZodSchema(() =>
 )
 const cancelSchema = lazyZodSchema(() => z.object({ sessionId: z.string() }))
 
+type OllamaModelChoice = SessionConfigSelectOption & { levels: OllamaThinkingLevels | null }
+
 type OllamaSession = {
   id: string
   messages: StoredOllamaMessage[]
   model: string | null
-  choices: SessionConfigSelectOption[]
+  choices: OllamaModelChoice[]
+  /** The level the person picked; a model without it runs at its own default. */
+  thinking: string | null
   prompt: AbortController | null
 }
 
@@ -126,13 +137,16 @@ class OllamaAcpAgent {
   }
 
   /** Another machine is named beside every model, where it shows before anything is sent there. */
-  private async choices(signal: AbortSignal): Promise<SessionConfigSelectOption[]> {
+  private async choices(signal: AbortSignal): Promise<OllamaModelChoice[]> {
     const { loopback, host } = this.endpoint
-    return (await listOllamaChatModels(this.endpoint, signal)).map(({ name, description }) => ({
-      value: name,
-      name: loopback ? name : `${name} on ${host}`,
-      ...(description ? { description } : {})
-    }))
+    return (await listOllamaChatModels(this.endpoint, signal)).map(
+      ({ name, description, thinking }) => ({
+        value: name,
+        name: loopback ? name : `${name} on ${host}`,
+        ...(description ? { description } : {}),
+        levels: ollamaThinkingLevels(thinking)
+      })
+    )
   }
 
   private async open(signal: AbortSignal) {
@@ -152,21 +166,28 @@ class OllamaAcpAgent {
   /** A chat opens without Ollama running; its next message says what is missing. */
   private async start(id: string, messages: StoredOllamaMessage[], signal: AbortSignal) {
     const choices = await this.choices(signal).catch(() => [])
-    const last = messages.findLast((message) => message.model)?.model
-    const model = last ?? choices[0]?.value ?? null
-    const session: OllamaSession = { id, messages, model, choices, prompt: null }
+    const last = messages.findLast((message) => message.model)
+    const model = last?.model ?? choices[0]?.value ?? null
+    const thinking = last?.thinking ?? null
+    const session: OllamaSession = { id, messages, model, choices, thinking, prompt: null }
     this.sessions.set(id, session)
-    return { configOptions: [modelOption(session)] }
+    return { configOptions: sessionOptions(session) }
   }
 
   private setOption(params: unknown) {
     const { sessionId, configId, value } = parse(SetSessionConfigOptionRequestSchema, params)
     const session = this.session(sessionId)
-    if (configId !== MODEL_OPTION || typeof value !== 'string') {
+    if (configId === MODEL_OPTION && typeof value === 'string') {
+      session.model = value
+    } else if (
+      configId === THINKING_OPTION &&
+      sessionLevels(session)?.choices.some((choice) => choice.value === value)
+    ) {
+      session.thinking = String(value)
+    } else {
       throw new AcpRpcError(-32602, 'Invalid params')
     }
-    session.model = value
-    return { configOptions: [modelOption(session)] }
+    return { configOptions: sessionOptions(session) }
   }
 
   private async prompt(request: PromptRequest, signal: AbortSignal): Promise<PromptResponse> {
@@ -193,19 +214,30 @@ class OllamaAcpAgent {
     signal: AbortSignal
   ): Promise<PromptResponse> {
     let { model } = session
+    const { thinking } = session
     let reply = ''
     let used: number | null = null
     const keep = async (): Promise<void> => {
       const exchange: StoredOllamaMessage[] = [
         asked,
-        ...(reply && model ? [{ role: 'assistant' as const, content: reply, model }] : [])
+        ...(reply && model
+          ? [
+              {
+                role: 'assistant' as const,
+                content: reply,
+                model,
+                ...(thinking ? { thinking } : {})
+              }
+            ]
+          : [])
       ]
       session.messages.push(...exchange)
       await this.store.append(session.id, exchange)
     }
     try {
       model ??= await this.pickFirstModel(session, signal)
-      const { remote, capabilities } = await describeOllamaModel(this.endpoint, model, signal)
+      const described = await describeOllamaModel(this.endpoint, model, signal)
+      const { remote, capabilities } = described
       if (remote) {
         throw new AcpRpcError(
           -32603,
@@ -227,9 +259,10 @@ class OllamaAcpAgent {
         content,
         ...(images && seesImages ? { images } : {})
       }))
+      const think = ollamaThink(described, thinking)
       await streamOllamaChat(
         this.endpoint,
-        { model, messages, ...(capabilities?.includes('thinking') ? { think: true } : {}) },
+        { model, messages, ...(think === undefined ? {} : { think }) },
         async ({ message, prompt_eval_count, eval_count }) => {
           if (message?.thinking) {
             await this.update(session.id, textChunk('agent_thought_chunk', message.thinking))
@@ -272,7 +305,7 @@ class OllamaAcpAgent {
     session.model = first
     await this.update(session.id, {
       sessionUpdate: 'config_option_update',
-      configOptions: [modelOption(session)]
+      configOptions: sessionOptions(session)
     })
     return first
   }
@@ -300,6 +333,29 @@ const INITIALIZED: InitializeResponse = {
   authMethods: []
 }
 
+function sessionLevels({ model, choices }: OllamaSession): OllamaThinkingLevels | null {
+  return choices.find(({ value }) => value === model)?.levels ?? null
+}
+
+function sessionOptions(session: OllamaSession): SessionConfigOption[] {
+  const levels = sessionLevels(session)
+  return [
+    modelOption(session),
+    ...(levels
+      ? [
+          {
+            type: 'select' as const,
+            id: THINKING_OPTION,
+            name: 'Thinking',
+            category: 'thought_level',
+            currentValue: pickedThinkingLevel(levels, session.thinking),
+            options: levels.choices.map(({ value, label }) => ({ value, name: label }))
+          }
+        ]
+      : [])
+  ]
+}
+
 function modelOption({ model, choices }: OllamaSession): SessionConfigOption {
   const listed = !model || choices.some(({ value }) => value === model)
   return {
@@ -308,7 +364,10 @@ function modelOption({ model, choices }: OllamaSession): SessionConfigOption {
     name: 'Model',
     category: 'model',
     currentValue: model ?? '',
-    options: listed ? choices : [...choices, { value: model, name: model }]
+    options: [
+      ...choices.map(({ levels: _levels, ...choice }) => choice),
+      ...(listed ? [] : [{ value: model, name: model }])
+    ]
   }
 }
 

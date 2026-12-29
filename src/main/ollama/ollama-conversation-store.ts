@@ -12,10 +12,12 @@ const lineSchema = lazyZodSchema(() =>
     content: z.string(),
     images: z.array(z.string()).optional(),
     /** The model that answered. */
-    model: z.string().optional()
+    model: z.string().optional(),
+    /** The thinking level picked for it. */
+    thinking: z.string().optional()
   })
 )
-export type StoredOllamaMessage = OllamaMessage & { model?: string }
+export type StoredOllamaMessage = OllamaMessage & { model?: string; thinking?: string }
 
 export type OllamaConversationStore = {
   create(sessionId: string): Promise<void>

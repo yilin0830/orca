@@ -9,7 +9,17 @@ export const OLLAMA_MODELS_METHOD = '_orca/ollama/models'
 const listedSchema = lazyZodSchema(() =>
   z.object({
     models: z.array(
-      z.object({ value: z.string(), name: z.string(), description: z.string().optional() })
+      z.object({
+        value: z.string(),
+        name: z.string(),
+        description: z.string().optional(),
+        levels: z
+          .object({
+            choices: z.array(z.object({ value: z.string(), label: z.string() })),
+            defaultLevel: z.string()
+          })
+          .nullable()
+      })
     )
   })
 )
@@ -21,11 +31,12 @@ export async function readOllamaModels(
   const { models } = listedSchema.parse(
     await connection.requestSessionFreeExtension(OLLAMA_MODELS_METHOD, {})
   )
-  return models.map(({ value, name, description }, index) => ({
+  return models.map(({ value, name, description, levels }, index) => ({
     id: value,
     label: name,
     ...(description ? { description } : {}),
     isDefault: index === 0,
-    efforts: []
+    ...(levels ? { defaultEffort: levels.defaultLevel } : {}),
+    efforts: levels?.choices ?? []
   }))
 }
