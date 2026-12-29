@@ -24476,6 +24476,7 @@
         "ompSession": "Afficher les informations de la session",
         "ompUsage": "Afficher l'utilisation des tokens",
         "ollamaContext": "Définir la part du chat que le modèle peut retenir",
+        "ollamaUnload": "Libérer la mémoire utilisée par le modèle",
         "ompStats": "Lancer le tableau de bord local des statistiques",
         "ompChangelog": "Afficher le journal des modifications",
         "ompTools": "Afficher les outils disponibles",

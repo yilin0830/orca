@@ -24726,6 +24726,7 @@
         "ompSession": "Sitzungsinformationen anzeigen",
         "ompUsage": "Token-Nutzung anzeigen",
         "ollamaContext": "Festlegen, wie viel vom Chat das Modell behalten kann",
+        "ollamaUnload": "Den vom Modell belegten Speicher freigeben",
         "ompStats": "Lokales Statistik-Dashboard starten",
         "ompChangelog": "Änderungsprotokoll anzeigen",
         "ompTools": "Verfügbare Werkzeuge anzeigen",

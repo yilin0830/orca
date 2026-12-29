@@ -32,12 +32,19 @@ let input: PassThrough
 let client: AcpJsonRpcPeer
 let sent: { model: string; think?: unknown; messages: unknown[]; options?: unknown }[]
 let holdShow: boolean
+let loaded: { name: string; size?: number }[]
+/** How often Ollama still lists an unloaded model before it is gone. */
+let lingers: number
+let unloads: { model: string }[]
 let updates: { sessionUpdate: string; content?: { text: string }; availableCommands?: unknown }[]
 
 beforeEach(async () => {
   sent = []
   updates = []
   holdShow = false
+  loaded = []
+  lingers = 0
+  unloads = []
   home = await mkdtemp(join(tmpdir(), 'ollama-agent-'))
   server = createServer((request, response) => {
     let body = ''
@@ -53,8 +60,14 @@ beforeEach(async () => {
       } else if (request.url === '/api/chat') {
         sent.push(asked)
         response.end(`${JSON.stringify({ message: { content: 'ok' }, done: true })}\n`)
+      } else if (request.url === '/api/generate') {
+        unloads.push(asked)
+        response.end(JSON.stringify({ model: asked.model, done: true, done_reason: 'unload' }))
       } else {
-        response.end(JSON.stringify({ models: [] }))
+        if (unloads.length > 0 && lingers-- <= 0) {
+          loaded = loaded.filter(({ name }) => !unloads.some(({ model }) => model === name))
+        }
+        response.end(JSON.stringify({ models: loaded }))
       }
     })
   })
@@ -159,7 +172,9 @@ describe('context window of an Ollama chat', () => {
 
   it('is offered as a command and left to Ollama until picked', async () => {
     const { sessionId } = await open()
-    expect(updates).toMatchObject([{ availableCommands: [{ name: 'context' }] }])
+    expect(updates).toMatchObject([
+      { availableCommands: [{ name: 'context' }, { name: 'unload' }] }
+    ])
     await ask(sessionId)
     await ask(sessionId, '/context 32k')
     await ask(sessionId)
@@ -248,5 +263,56 @@ describe('context window of an Ollama chat', () => {
     holdShow = false
     await ask(sessionId)
     expect(windows()).toEqual([undefined])
+  })
+})
+
+describe('unloading the model of an Ollama chat', () => {
+  const said = () => updates.flatMap(({ content }) => content?.text ?? []).at(-1)
+
+  it('unloads only the model of this chat, and says so once Ollama has', async () => {
+    loaded = [{ name: 'leveled', size: 5_137_025_024 }, { name: 'plain' }]
+    lingers = 1
+    const { sessionId } = await open()
+    await ask(sessionId, '/unload')
+    expect(unloads).toEqual([{ model: 'leveled', keep_alive: 0, stream: false }])
+    expect(loaded).toEqual([{ name: 'plain' }])
+    expect(said()).toContain('leveled is unloaded, which freed 5.1 GB')
+    await ask(sessionId)
+    expect(sent).toMatchObject([{ messages: [{ content: 'hi' }] }])
+  })
+
+  it('unloads nothing when the model is not loaded or more was typed', async () => {
+    loaded = [{ name: 'plain' }]
+    const { sessionId } = await open()
+    await ask(sessionId, '/unload')
+    expect(said()).toContain("leveled isn't loaded")
+    await ask(sessionId, '/unload plain')
+    expect(said()).toContain('takes nothing after it')
+    expect(unloads).toEqual([])
+  })
+
+  it('claims no memory that another answer still holds', async () => {
+    loaded = [{ name: 'leveled' }]
+    lingers = Infinity
+    const { sessionId } = await open()
+    await ask(sessionId, '/unload')
+    expect(said()).toContain('still in use')
+  })
+
+  it('can be stopped while it waits for Ollama', async () => {
+    loaded = [{ name: 'leveled' }]
+    lingers = Infinity
+    const { sessionId } = await open()
+    const waiting = ask(sessionId, '/unload')
+    await expect.poll(() => unloads.length).toBe(1)
+    client.notify('session/cancel', { sessionId })
+    expect(await waiting).toEqual({ stopReason: 'cancelled' })
+  })
+
+  it('names an Ollama that is not running', async () => {
+    const { sessionId } = await open()
+    server.closeAllConnections()
+    await new Promise((resolve) => server.close(resolve))
+    await expect(ask(sessionId, '/unload')).rejects.toThrow("can't reach Ollama")
   })
 })

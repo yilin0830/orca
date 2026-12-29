@@ -24742,6 +24742,7 @@
         "ompSession": "Show session information",
         "ompUsage": "Show token usage",
         "ollamaContext": "Set how much of the chat the model can hold",
+        "ollamaUnload": "Free the memory the model is using",
         "ompStats": "Launch the local stats dashboard",
         "ompChangelog": "Show changelog",
         "ompTools": "Show available tools",

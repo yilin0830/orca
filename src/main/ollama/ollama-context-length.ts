@@ -1,4 +1,5 @@
 import type { AvailableCommand } from '../acp/generated/acp-protocol.generated'
+import { commandArgument } from './ollama-command-argument'
 
 const COMMAND = 'context'
 const K = 1024
@@ -15,12 +16,8 @@ export const OLLAMA_CONTEXT_COMMAND: AvailableCommand = {
 
 const OWN = 'default'
 
-/** What follows `/context`, or null when the message is for the model, as one of several lines is. */
 export function contextCommandArgument(text: string): string | null {
-  const [command, ...rest] = text.trim().split(/[ \t]+/)
-  return command === `/${COMMAND}` && !/[\r\n]/.test(text.trim())
-    ? rest.join(' ').toLowerCase()
-    : null
+  return commandArgument(COMMAND, text)
 }
 
 export function setsContextSize(argument: string): boolean {

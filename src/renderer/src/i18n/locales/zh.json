@@ -23426,6 +23426,7 @@
         "ompSession": "显示会话信息",
         "ompUsage": "显示 token 用量",
         "ollamaContext": "设置模型能记住多长的对话",
+        "ollamaUnload": "释放模型占用的内存",
         "ompStats": "启动本地统计仪表盘",
         "ompChangelog": "显示更新日志",
         "ompTools": "显示可用工具",

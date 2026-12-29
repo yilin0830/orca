@@ -24727,6 +24727,7 @@
         "ompSession": "顯示工作階段資訊",
         "ompUsage": "顯示 token 用量",
         "ollamaContext": "設定模型能記住多長的對話",
+        "ollamaUnload": "釋放模型佔用的記憶體",
         "ompStats": "啟動本機統計儀表板",
         "ompChangelog": "顯示更新記錄",
         "ompTools": "顯示可用工具",

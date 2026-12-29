@@ -19,6 +19,7 @@ import {
 import { AcpRpcError } from '../acp/transport/acp-errors'
 import { AcpJsonRpcPeer, type AcpRequestContext } from '../acp/transport/acp-json-rpc-peer'
 import { requestOllamaJson, streamOllamaChat, type OllamaMessage } from './ollama-client'
+import { commandArgument } from './ollama-command-argument'
 import {
   OLLAMA_CONTEXT_COMMAND,
   answerContextCommand,
@@ -41,6 +42,7 @@ import {
   type OllamaConversationStore,
   type StoredOllamaMessage
 } from './ollama-conversation-store'
+import { OLLAMA_UNLOAD_COMMAND, unloadOllamaModel } from './ollama-unload'
 
 const RUNNING_TIMEOUT_MS = 2_000
 const MODEL_OPTION = 'model'
@@ -64,6 +66,9 @@ type OllamaSession = {
   thinking: string | null
   prompt: AbortController | null
 }
+
+/** Resolves to what the chat shows. */
+type OllamaCommand = (model: string, signal: AbortSignal) => Promise<string>
 
 export async function runOllamaAcpAgent(
   env: NodeJS.ProcessEnv,
@@ -183,7 +188,7 @@ class OllamaAcpAgent {
     this.sessions.set(id, session)
     await this.update(id, {
       sessionUpdate: 'available_commands_update',
-      availableCommands: [OLLAMA_CONTEXT_COMMAND]
+      availableCommands: [OLLAMA_CONTEXT_COMMAND, OLLAMA_UNLOAD_COMMAND]
     })
     return { configOptions: sessionOptions(session) }
   }
@@ -214,41 +219,39 @@ class OllamaAcpAgent {
     try {
       const asked = promptMessage(request.prompt)
       const stop = AbortSignal.any([signal, controller.signal])
-      const argument = asked.images ? null : contextCommandArgument(asked.content)
-      return argument === null
-        ? await this.answer(session, asked, stop)
-        : await this.changeContext(session, argument, stop)
+      const command = asked.images ? null : this.command(asked.content)
+      return command
+        ? await this.runCommand(session, command, stop)
+        : await this.answer(session, asked, stop)
     } finally {
       session.prompt = null
     }
   }
 
-  /** `/context` is for this server: neither it nor its answer becomes part of what the model reads. */
-  private async changeContext(
+  private command(text: string): OllamaCommand | null {
+    const size = contextCommandArgument(text)
+    if (size !== null) {
+      return (model, signal) => this.changeContext(model, size, signal)
+    }
+    const extra = commandArgument(OLLAMA_UNLOAD_COMMAND.name, text)
+    if (extra === null) {
+      return null
+    }
+    return async (model, signal) =>
+      extra
+        ? `/unload takes nothing after it: it unloads ${model}, the model this chat uses.`
+        : unloadOllamaModel(this.endpoint, model, signal)
+  }
+
+  /** Commands are for this server: neither one nor its answer becomes part of what the model reads. */
+  private async runCommand(
     session: OllamaSession,
-    argument: string,
+    command: OllamaCommand,
     signal: AbortSignal
   ): Promise<PromptResponse> {
     try {
       const model = session.model ?? (await this.pickFirstModel(session, signal))
-      const { endpoint } = this
-      const described = await describeOllamaModel(endpoint, model, signal).catch((error) => {
-        // Only a new size needs the model's limit; the rest works with Ollama stopped.
-        if (setsContextSize(argument)) {
-          throw error
-        }
-        return null
-      })
-      const { reply, picked } = answerContextCommand(argument, {
-        model,
-        modelMax: described?.maxContext ?? null,
-        loaded: await this.loadedContext(model, signal),
-        picked: await this.contexts.read(endpoint, model)
-      })
-      signal.throwIfAborted()
-      if (picked !== undefined) {
-        await this.contexts.write(endpoint, model, picked)
-      }
+      const reply = await command(model, signal)
       await this.update(session.id, textChunk('agent_message_chunk', reply))
       return { stopReason: 'end_turn' }
     } catch (error) {
@@ -257,6 +260,32 @@ class OllamaAcpAgent {
       }
       throw error
     }
+  }
+
+  private async changeContext(
+    model: string,
+    argument: string,
+    signal: AbortSignal
+  ): Promise<string> {
+    const { endpoint } = this
+    const described = await describeOllamaModel(endpoint, model, signal).catch((error) => {
+      // Only a new size needs the model's limit; the rest works with Ollama stopped.
+      if (setsContextSize(argument)) {
+        throw error
+      }
+      return null
+    })
+    const { reply, picked } = answerContextCommand(argument, {
+      model,
+      modelMax: described?.maxContext ?? null,
+      loaded: await this.loadedContext(model, signal),
+      picked: await this.contexts.read(endpoint, model)
+    })
+    signal.throwIfAborted()
+    if (picked !== undefined) {
+      await this.contexts.write(endpoint, model, picked)
+    }
+    return reply
   }
 
   private async answer(

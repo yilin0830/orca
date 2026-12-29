@@ -42,7 +42,8 @@ export const LIVE_SLASH_COMMAND_ENTRIES: readonly DescriptionCatalogEntry[] = [
   ['init', 'opencodeInitGuided', 'guided AGENTS.md setup'],
   ['review', 'opencodeReview', 'review changes [commit|branch|pr], defaults to uncommitted'],
   ['compact', 'opencodeCompact', 'Compact the session'],
-  ['context', 'ollamaContext', 'Set how much of the chat the model can hold']
+  ['context', 'ollamaContext', 'Set how much of the chat the model can hold'],
+  ['unload', 'ollamaUnload', 'Free the memory the model is using']
 ]
 
 // Frontmatter descriptions of the skills Orca bundles (bundled-skill-sources.ts).
