@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { agentLaunchSetupSummary } from '@/components/agent/agent-launch-setup-state'
+import {
+  agentLaunchSetupState,
+  agentLaunchSetupSummaryParts
+} from '@/components/agent/agent-launch-setup-state'
 import type { useAgentMenuObservation } from '@/components/agent/launch-menu/use-new-tab-agent-menu-rows'
 import type { ComposerModalData } from '@/components/new-workspace/composer/composer-modal-data'
 import type { QuickSubmitOptions } from '@/hooks/composer-state/submission/quick-creation-request'
@@ -48,6 +51,17 @@ function useComparisonAvailable(
       ? !isWebClientLocation()
       : hostCapabilities?.includes(WORKTREE_CREATE_COMPARISON_RUNTIME_CAPABILITY) === true)
   )
+}
+
+function runModelLabel(
+  entry: NonNullable<ComparisonPick['entry']>,
+  draft: NonNullable<ComparisonPick['draft']>
+): string {
+  const { model, level, fast, speedLabel } = agentLaunchSetupSummaryParts(
+    entry,
+    agentLaunchSetupState(entry, draft)
+  )
+  return [model, level, fast ? speedLabel : undefined].filter(Boolean).join(' · ')
 }
 
 export function useComposerComparison(args: {
@@ -99,8 +113,7 @@ export function useComposerComparison(args: {
               agent,
               launchChoice: selection.choice,
               ...quickWorkspacePickerInputs(draft, entry, selection.choice?.executionHostId),
-              modelLabel:
-                entry && draft ? agentLaunchSetupSummary(entry, draft).join(' · ') : undefined
+              modelLabel: entry && draft ? runModelLabel(entry, draft) : undefined
             }
           ]
         : []

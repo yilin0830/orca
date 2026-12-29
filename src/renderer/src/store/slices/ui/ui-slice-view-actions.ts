@@ -202,8 +202,6 @@ export function createUiViewActions(set: AppStoreSet, get: AppStoreGet): Partial
         comparisonPageId: comparisonId,
         activePendingCreationId: null
       }),
-    closeComparisonPage: () => set({ activeView: 'terminal' }),
-    setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
-    clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
+    closeComparisonPage: () => set({ activeView: 'terminal' })
   }
 }

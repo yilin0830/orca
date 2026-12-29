@@ -36,6 +36,8 @@ import { followsDesktopClaudeSelection } from '../../../claude/structured/launch
 import { supportsClaudeStructuredLocation } from '../../../claude/structured/launch/claude-structured-location-support'
 import { supportsAcpStructuredLocation } from '../../../acp/session/acp-structured-location-support'
 import { PI_RPC_RUNTIME_METADATA } from '../../../pi/rpc-runtime-metadata'
+import { MUSE_MSP_RUNTIME_METADATA } from './muse-msp-runtime-metadata'
+import { ZCODE_RUNTIME_METADATA } from './zcode-runtime-metadata'
 import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import {
   resolveStructuredClaudeAccountHomePath,
@@ -70,7 +72,7 @@ type AcpRuntimeCatalogEntry = {
 }
 
 export type StructuredAgentRuntimeCatalogEntry =
-  | { kind: 'pi' | 'codex' | 'claude'; metadata: StructuredAgentRuntimeMetadata }
+  | { kind: 'pi' | 'muse' | 'codex' | 'claude' | 'zcode'; metadata: StructuredAgentRuntimeMetadata }
   | AcpRuntimeCatalogEntry
 
 // Why the host's data folder: a start runs Orca's installed release before PATH.
@@ -220,6 +222,8 @@ async function resolveCodexAccountHomePath(
 
 const catalog: StructuredAgentRuntimeCatalogEntry[] = [
   { kind: 'pi', metadata: PI_RPC_RUNTIME_METADATA },
+  { kind: 'muse', metadata: MUSE_MSP_RUNTIME_METADATA },
+  { kind: 'zcode', metadata: ZCODE_RUNTIME_METADATA },
   {
     kind: 'codex',
     metadata: {

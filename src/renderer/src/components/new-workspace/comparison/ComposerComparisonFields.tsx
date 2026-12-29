@@ -1,9 +1,7 @@
 import React, { useId, useMemo } from 'react'
 import { Plus, X } from 'lucide-react'
-import {
-  ComposerAgentPicker,
-  type ComposerAgentPickerProps
-} from '@/components/new-workspace/composer/ComposerAgentPicker'
+import { ComposerAgentPicker } from '@/components/new-workspace/composer/ComposerAgentPicker'
+import type { NewWorkspaceComposerCardProps } from '@/components/new-workspace/composer/new-workspace-composer-card-props'
 import { Button } from '@/components/ui/button'
 import { SwitchIndicator } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
@@ -44,12 +42,20 @@ export function ComposerComparisonSwitch({
 
 export function ComposerComparisonFields({
   comparison,
-  onSubmit,
   agentSurfaceRows,
   ...picker
-}: Omit<ComposerAgentPickerProps, 'agent' | 'value' | 'cli' | 'onPick'> & {
+}: Pick<
+  NewWorkspaceComposerCardProps,
+  | 'agentSurfaceRows'
+  | 'detectedAgentIds'
+  | 'disabledTuiAgents'
+  | 'agentSetupDisabled'
+  | 'createDisabled'
+  | 'onCreate'
+  | 'defaultTuiAgent'
+  | 'onSetDefaultAgent'
+> & {
   comparison: ComposerComparison
-  onSubmit?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const promptId = useId()
@@ -76,14 +82,15 @@ export function ComposerComparisonFields({
             <div className="min-w-0 flex-1">
               <ComposerAgentPicker
                 {...picker}
-                agentSurfaceRows={comparableRows}
-                agent={run.agent}
-                value={run.draft}
-                cli={run.selection.cli}
-                onTriggerEnter={onSubmit}
-                emptyLabel={t('components.newWorkspace.comparison.chooseAgent', 'Choose an agent')}
-                onPick={(agent, draft, entry) =>
-                  comparison.pickRun(run.id, { agent, surface: draft?.surface, draft, entry })
+                agentSurfaceRows={comparableRows && { ...comparableRows, selection: run.selection }}
+                quickAgent={run.agent}
+                agentPickerDraft={run.draft}
+                requiredLabel={t(
+                  'components.newWorkspace.comparison.chooseAgent',
+                  'Choose an agent'
+                )}
+                onQuickAgentChange={(agent, surface, draft, entry) =>
+                  comparison.pickRun(run.id, { agent, surface, draft, entry })
                 }
               />
             </div>

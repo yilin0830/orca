@@ -42,6 +42,17 @@ function createWorktreeCreationReadyToast(
   ) {
     return
   }
+  const repo = getIndexedRepoMap(useAppStore.getState().repos).get(worktree.repoId)
+  // Why: a folder repo's workspace is not a git worktree, so its title and button say workspace.
+  showWorkspaceReadyToast(worktree, creationHostId, repo !== undefined && isFolderRepo(repo))
+}
+
+/** Offers the way to a workspace that was finished while the user was elsewhere. */
+export function showWorkspaceReadyToast(
+  worktree: Pick<Worktree, 'id' | 'displayName' | 'branch' | 'path' | 'hostId'>,
+  creationHostId: ExecutionHostId | undefined,
+  isFolder: boolean
+): void {
   const owner = resolveIndexedWorktreeOwner(
     selectWorktreesByRepo(useAppStore.getState()),
     worktree.id
@@ -66,9 +77,6 @@ function createWorktreeCreationReadyToast(
   }
 
   const name = resolveWorktreeDisplayName(worktree)
-  const repo = getIndexedRepoMap(useAppStore.getState().repos).get(worktree.repoId)
-  // Why: a folder repo's workspace is not a git worktree, so its title and button say workspace.
-  const isFolder = repo !== undefined && isFolderRepo(repo)
   const title = isFolder
     ? translate(
         'components.workspace.creation.workspaceReadyToast',

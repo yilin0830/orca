@@ -1,15 +1,15 @@
 import React from 'react'
-import { ChevronDown, Settings2 } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import {
   ComposerComparisonFields,
   ComposerComparisonSwitch
 } from '@/components/new-workspace/comparison/ComposerComparisonFields'
 import { Button } from '@/components/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import { ComposerAgentPicker } from './ComposerAgentPicker'
 import type { NewWorkspaceComposerCardProps } from './new-workspace-composer-card-props'
+import { AgentSettingsButton } from './AgentSettingsButton'
+import { ComposerAgentPicker } from './ComposerAgentPicker'
 
 type NewWorkspaceComposerAgentSectionProps = Pick<
   NewWorkspaceComposerCardProps,
@@ -53,11 +53,13 @@ export function NewWorkspaceComposerAgentSection({
   const t = useTranslate()
   const picker = {
     agentSurfaceRows,
-    agentSetupDisabled,
     detectedAgentIds,
     disabledTuiAgents,
+    agentSetupDisabled,
+    createDisabled,
+    onCreate,
     defaultTuiAgent,
-    onSetDefault: onSetDefaultAgent
+    onSetDefaultAgent
   }
   return (
     <>
@@ -70,47 +72,17 @@ export function NewWorkspaceComposerAgentSection({
           </label>
           <div className="flex items-center gap-2">
             {comparison?.available ? <ComposerComparisonSwitch comparison={comparison} /> : null}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={(event) => onOpenAgentSettings(event.currentTarget)}
-                  tabIndex={-1}
-                  className="size-5 shrink-0 rounded-sm text-muted-foreground hover:text-foreground"
-                  aria-label={t(
-                    'auto.components.NewWorkspaceComposerCard.ab63f25397',
-                    'Open agent settings'
-                  )}
-                >
-                  <Settings2 className="size-3" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" sideOffset={6}>
-                {t('auto.components.NewWorkspaceComposerCard.ba64270bdb', 'Configure agents')}
-              </TooltipContent>
-            </Tooltip>
+            <AgentSettingsButton onOpen={onOpenAgentSettings} />
           </div>
         </div>
         {comparison?.enabled ? (
-          <ComposerComparisonFields
-            {...picker}
-            comparison={comparison}
-            onSubmit={createDisabled ? undefined : onCreate}
-          />
+          <ComposerComparisonFields {...picker} comparison={comparison} />
         ) : (
           <ComposerAgentPicker
             {...picker}
-            agent={quickAgent}
-            value={agentPickerDraft}
-            cli={agentSurfaceRows?.selection.cli === true}
-            onTriggerEnter={createDisabled ? undefined : onCreate}
-            emptyLabel={t('auto.components.agent.AgentCombobox.986f946354', 'Blank Terminal')}
-            onSelectBlankTerminal={() => onQuickAgentChange(null)}
-            onPick={(agent, draft, entry) =>
-              onQuickAgentChange(agent, draft?.surface, draft, entry)
-            }
+            quickAgent={quickAgent}
+            agentPickerDraft={agentPickerDraft}
+            onQuickAgentChange={onQuickAgentChange}
           />
         )}
       </div>
