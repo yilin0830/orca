@@ -24475,6 +24475,7 @@
         "ompTodo": "Gérer les tâches à faire",
         "ompSession": "Afficher les informations de la session",
         "ompUsage": "Afficher l'utilisation des tokens",
+        "ollamaContext": "Définir la part du chat que le modèle peut retenir",
         "ompStats": "Lancer le tableau de bord local des statistiques",
         "ompChangelog": "Afficher le journal des modifications",
         "ompTools": "Afficher les outils disponibles",

@@ -119,7 +119,7 @@ export const LOCALIZATION_SURFACES = {
     sourceDefaultedKeys: [
       /^bots\.templates\.(?!category\.)[^.]+\./,
       /^bots\.templateSkills\.lines\./,
-      /^components\.native-chat\.slashCommandDescriptions\.(?:omp|opencode)[A-Z]/,
+      /^components\.native-chat\.slashCommandDescriptions\.(?:omp|opencode|ollama)[A-Z]/,
       /^components\.native-chat\.builtinSkillDescriptions\./
     ],
     // Desktop runtimes load built-in catalogs as-is; plural forms CLDR adds beyond `_other` are committed.

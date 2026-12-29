@@ -184,7 +184,7 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
     keepsScannedSkills: true,
     expandsSlashCommandsFromText: true
   },
-  // A plain model: no commands and no skills.
+  // A plain model: its sessions report the one command Orca answers itself, and it has no skills.
   ollama: null
 }
 

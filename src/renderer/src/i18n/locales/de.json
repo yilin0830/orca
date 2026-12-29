@@ -24725,6 +24725,7 @@
         "ompTodo": "To-dos verwalten",
         "ompSession": "Sitzungsinformationen anzeigen",
         "ompUsage": "Token-Nutzung anzeigen",
+        "ollamaContext": "Festlegen, wie viel vom Chat das Modell behalten kann",
         "ompStats": "Lokales Statistik-Dashboard starten",
         "ompChangelog": "Änderungsprotokoll anzeigen",
         "ompTools": "Verfügbare Werkzeuge anzeigen",

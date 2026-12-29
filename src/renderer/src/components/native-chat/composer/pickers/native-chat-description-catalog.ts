@@ -4,7 +4,7 @@ import type { SlashCommandDescriptionCopy } from './native-chat-slash-command-de
 /** [command or skill name, catalog key suffix, exact English the agent or SKILL.md reports]. */
 export type DescriptionCatalogEntry = readonly [name: string, keySuffix: string, english: string]
 
-// Live ACP `available_commands` text (OMP v17, OpenCode); en.json pins each English below.
+// Live ACP `available_commands` text (OMP v17, OpenCode, Orca's Ollama server); en.json pins each English below.
 export const LIVE_SLASH_COMMAND_ENTRIES: readonly DescriptionCatalogEntry[] = [
   ['model', 'ompModel', 'Show current model selection'],
   ['fast', 'ompFast', 'Toggle fast mode'],
@@ -41,7 +41,8 @@ export const LIVE_SLASH_COMMAND_ENTRIES: readonly DescriptionCatalogEntry[] = [
   ['init', 'opencodeInit', 'create/update AGENTS.md'],
   ['init', 'opencodeInitGuided', 'guided AGENTS.md setup'],
   ['review', 'opencodeReview', 'review changes [commit|branch|pr], defaults to uncommitted'],
-  ['compact', 'opencodeCompact', 'Compact the session']
+  ['compact', 'opencodeCompact', 'Compact the session'],
+  ['context', 'ollamaContext', 'Set how much of the chat the model can hold']
 ]
 
 // Frontmatter descriptions of the skills Orca bundles (bundled-skill-sources.ts).

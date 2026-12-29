@@ -23814,6 +23814,7 @@
         "ompTodo": "Gestionar las tareas pendientes",
         "ompSession": "Mostrar la información de la sesión",
         "ompUsage": "Mostrar el uso de tokens",
+        "ollamaContext": "Definir cuánto del chat puede retener el modelo",
         "ompStats": "Abrir el panel local de estadísticas",
         "ompChangelog": "Mostrar el registro de cambios",
         "ompTools": "Mostrar las herramientas disponibles",

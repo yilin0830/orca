@@ -23553,6 +23553,7 @@
         "ompTodo": "ToDo を管理",
         "ompSession": "セッション情報を表示",
         "ompUsage": "トークン使用量を表示",
+        "ollamaContext": "モデルが保持できる会話の長さを設定",
         "ompStats": "ローカルの統計ダッシュボードを起動",
         "ompChangelog": "変更履歴を表示",
         "ompTools": "利用可能なツールを表示",

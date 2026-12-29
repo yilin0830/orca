@@ -2,6 +2,7 @@ import * as z from 'zod'
 import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { OllamaStatusError, requestOllamaJson } from './ollama-client'
+import { MAX_CONTEXT_TOKENS } from './ollama-context-length'
 import type { OllamaEndpoint } from './ollama-endpoint'
 import { ollamaThinkingSchema, type OllamaThinking } from './ollama-thinking'
 
@@ -31,6 +32,7 @@ const tagsSchema = lazyZodSchema(() =>
 const showSchema = lazyZodSchema(() =>
   remoteSchema.extend({
     capabilities: z.array(z.string()).nullish(),
+    model_info: z.record(z.string(), z.unknown()).nullish().catch(null),
     // Levels Orca can't read cost the picker, not the chat.
     thinking: ollamaThinkingSchema.nullish().catch(null)
   })
@@ -45,6 +47,8 @@ export type OllamaModelDetails = {
   remote: boolean
   capabilities: readonly string[] | null
   thinking: OllamaThinking | null
+  /** The most tokens it can hold; null when Ollama doesn't say. */
+  maxContext: number | null
 }
 
 export class OllamaModelMissingError extends Error {
@@ -76,13 +80,25 @@ export async function describeOllamaModel(
     return {
       remote: isOllamaCloudModel({ ...shown, name }),
       capabilities: shown.capabilities ?? null,
-      thinking: shown.thinking ?? null
+      thinking: shown.thinking ?? null,
+      maxContext: maxContextOf(shown.model_info)
     }
   } catch (error) {
     throw error instanceof OllamaStatusError && error.status === 404
       ? new OllamaModelMissingError(name)
       : error
   }
+}
+
+/** Named after the model's own architecture, as in `llama.context_length`. */
+function maxContextOf(info: Record<string, unknown> | null | undefined): number | null {
+  const tokens = info?.[`${String(info['general.architecture'])}.context_length`]
+  return typeof tokens === 'number' &&
+    Number.isInteger(tokens) &&
+    tokens > 0 &&
+    tokens <= MAX_CONTEXT_TOKENS
+    ? tokens
+    : null
 }
 
 /** Installed models that chat on the server itself, most recently changed first. */

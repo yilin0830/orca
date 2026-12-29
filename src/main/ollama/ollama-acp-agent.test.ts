@@ -12,20 +12,32 @@ import { runOllamaAcpAgent } from './ollama-acp-agent'
 const MODELS: Record<string, unknown> = {
   leveled: {
     capabilities: ['completion', 'thinking'],
-    thinking: { values: ['low', 'medium', 'high'], default: 'medium' }
+    thinking: { values: ['low', 'medium', 'high'], default: 'medium' },
+    model_info: { 'general.architecture': 'llama', 'llama.context_length': 131072 }
   },
-  plain: { capabilities: ['completion'] },
-  unreadable: { capabilities: ['completion', 'thinking'], thinking: { values: [3] } }
+  plain: {
+    capabilities: ['completion'],
+    model_info: { 'general.architecture': 'tiny', 'tiny.context_length': 8192 }
+  },
+  unreadable: {
+    capabilities: ['completion', 'thinking'],
+    thinking: { values: [3] },
+    model_info: 'none'
+  }
 }
 
 let home: string
 let server: Server
 let input: PassThrough
 let client: AcpJsonRpcPeer
-let sent: { model: string; think?: unknown }[]
+let sent: { model: string; think?: unknown; messages: unknown[]; options?: unknown }[]
+let holdShow: boolean
+let updates: { sessionUpdate: string; content?: { text: string }; availableCommands?: unknown }[]
 
 beforeEach(async () => {
   sent = []
+  updates = []
+  holdShow = false
   home = await mkdtemp(join(tmpdir(), 'ollama-agent-'))
   server = createServer((request, response) => {
     let body = ''
@@ -34,6 +46,8 @@ beforeEach(async () => {
       const asked = body ? JSON.parse(body) : {}
       if (request.url === '/api/tags') {
         response.end(JSON.stringify({ models: Object.keys(MODELS).map((name) => ({ name })) }))
+      } else if (request.url === '/api/show' && holdShow) {
+        // Never answers, as a slow machine would seem to.
       } else if (request.url === '/api/show') {
         response.end(JSON.stringify(MODELS[asked.model]))
       } else if (request.url === '/api/chat') {
@@ -63,9 +77,19 @@ function connect(): void {
     { ORCA_OLLAMA_HOME: home, OLLAMA_HOST: `127.0.0.1:${port}` },
     { input, output }
   )
-  client = new AcpJsonRpcPeer(output, input, { onRequest: () => null, onNotification: () => {} })
+  client = new AcpJsonRpcPeer(output, input, {
+    onRequest: () => null,
+    onNotification: (_method, params) => updates.push(updateSchema.parse(params).update)
+  })
 }
 
+const updateSchema = z.object({
+  update: z.object({
+    sessionUpdate: z.string(),
+    content: z.object({ text: z.string() }).optional(),
+    availableCommands: z.unknown().optional()
+  })
+})
 const answerSchema = z.object({
   sessionId: z.string().optional(),
   configOptions: z.array(z.object({ category: z.string(), currentValue: z.string() }))
@@ -77,8 +101,10 @@ const open = async () => {
 }
 const set = async (sessionId: string, configId: string, value: string) =>
   thinking(parse(await client.request('session/set_config_option', { sessionId, configId, value })))
-const ask = (sessionId: string): Promise<unknown> =>
-  client.request('session/prompt', { sessionId, prompt: [{ type: 'text', text: 'hi' }] })
+const ask = (sessionId: string, text = 'hi'): Promise<unknown> =>
+  client.request('session/prompt', { sessionId, prompt: [{ type: 'text', text }] })
+const resume = (sessionId: string): Promise<unknown> =>
+  client.request('session/resume', { sessionId, cwd: '/', mcpServers: [] })
 const thinking = ({ configOptions }: z.infer<typeof answerSchema>): string | undefined =>
   configOptions.find(({ category }) => category === 'thought_level')?.currentValue
 
@@ -124,7 +150,103 @@ describe('thinking level of an Ollama chat', () => {
     await ask(sessionId)
     input.end()
     connect()
-    const resumed = await client.request('session/resume', { sessionId, cwd: '/', mcpServers: [] })
-    expect(thinking(parse(resumed))).toBe('high')
+    expect(thinking(parse(await resume(sessionId)))).toBe('high')
+  })
+})
+
+describe('context window of an Ollama chat', () => {
+  const windows = () => sent.map(({ options }) => options)
+
+  it('is offered as a command and left to Ollama until picked', async () => {
+    const { sessionId } = await open()
+    expect(updates).toMatchObject([{ availableCommands: [{ name: 'context' }] }])
+    await ask(sessionId)
+    await ask(sessionId, '/context 32k')
+    await ask(sessionId)
+    await ask(sessionId, '/context default')
+    await ask(sessionId)
+    expect(windows()).toEqual([undefined, { num_ctx: 32768 }, undefined])
+  })
+
+  it('keeps the command and its answer out of what the model reads', async () => {
+    const { sessionId } = await open()
+    await ask(sessionId, '/context 32k')
+    expect(updates.at(-1)?.content?.text).toContain('32K tokens')
+    await ask(sessionId)
+    expect(sent.map(({ messages }) => messages)).toEqual([[{ role: 'user', content: 'hi' }]])
+  })
+
+  it('changes nothing for more than the model holds', async () => {
+    const { sessionId } = await open()
+    await ask(sessionId, '/context 1m')
+    expect(updates.at(-1)?.content?.text).toBe(
+      'leveled holds at most 128K tokens. Nothing changed.'
+    )
+    await ask(sessionId)
+    expect(windows()).toEqual([undefined])
+  })
+
+  it('belongs to the model, so another model keeps its own', async () => {
+    const { sessionId } = await open()
+    await ask(sessionId, '/context max')
+    await set(sessionId, 'model', 'plain')
+    await ask(sessionId)
+    await ask(sessionId, '/context max')
+    await ask(sessionId)
+    await set(sessionId, 'model', 'leveled')
+    await ask(sessionId)
+    expect(windows()).toEqual([undefined, { num_ctx: 8192 }, { num_ctx: 131072 }])
+  })
+
+  it('stays for a reopened chat and for a new one, as after a rewind', async () => {
+    const { sessionId } = await open()
+    await ask(sessionId, '/context 16k')
+    input.end()
+    connect()
+    await resume(sessionId)
+    await ask(sessionId)
+    await ask((await open()).sessionId)
+    expect(windows()).toEqual([{ num_ctx: 16384 }, { num_ctx: 16384 }])
+  })
+
+  it('still chats with a model that states no size', async () => {
+    const { sessionId } = await open()
+    await set(sessionId, 'model', 'unreadable')
+    await ask(sessionId, '/context max')
+    await ask(sessionId, '/context 4k')
+    await ask(sessionId)
+    expect(windows()).toEqual([{ num_ctx: 4096 }])
+  })
+
+  it('leaves a message of several lines to the model', async () => {
+    const { sessionId } = await open()
+    await ask(sessionId, '/context 32k\nSummarize this')
+    expect(windows()).toEqual([undefined])
+  })
+
+  it('can be seen and undone while Ollama is stopped', async () => {
+    const { sessionId } = await open()
+    await ask(sessionId, '/context 32k')
+    const { port } = server.address() as AddressInfo
+    server.closeAllConnections()
+    await new Promise((resolve) => server.close(resolve))
+    await ask(sessionId, '/context')
+    expect(updates.at(-1)?.content?.text).toContain('32K tokens')
+    await expect(ask(sessionId, '/context 8k')).rejects.toThrow("can't reach Ollama")
+    await ask(sessionId, '/context default')
+    await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve))
+    await ask(sessionId)
+    expect(windows()).toEqual([undefined])
+  })
+
+  it('stops without an error', async () => {
+    const { sessionId } = await open()
+    holdShow = true
+    const answer = ask(sessionId, '/context 32k')
+    await client.notify('session/cancel', { sessionId })
+    expect(await answer).toEqual({ stopReason: 'cancelled' })
+    holdShow = false
+    await ask(sessionId)
+    expect(windows()).toEqual([undefined])
   })
 })

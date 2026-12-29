@@ -157,7 +157,12 @@ export function ollamaAnswers(endpoint: OllamaEndpoint, timeoutMs: number): Prom
 /** Streams one reply; resolves only once Ollama says it is done. */
 export async function streamOllamaChat(
   endpoint: OllamaEndpoint,
-  body: { model: string; messages: readonly OllamaMessage[]; think?: boolean | string },
+  body: {
+    model: string
+    messages: readonly OllamaMessage[]
+    think?: boolean | string
+    options?: { num_ctx: number }
+  },
   onChunk: (chunk: OllamaChatChunk) => Promise<void>,
   signal: AbortSignal
 ): Promise<void> {

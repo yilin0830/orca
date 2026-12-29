@@ -19,6 +19,14 @@ import {
 import { AcpRpcError } from '../acp/transport/acp-errors'
 import { AcpJsonRpcPeer, type AcpRequestContext } from '../acp/transport/acp-json-rpc-peer'
 import { requestOllamaJson, streamOllamaChat, type OllamaMessage } from './ollama-client'
+import {
+  OLLAMA_CONTEXT_COMMAND,
+  answerContextCommand,
+  contextCommandArgument,
+  ollamaContextLength,
+  setsContextSize
+} from './ollama-context-length'
+import { ollamaContextStore, type OllamaContextStore } from './ollama-context-store'
 import { resolveOllamaEndpoint, type OllamaEndpoint } from './ollama-endpoint'
 import { describeOllamaModel, listOllamaChatModels } from './ollama-models'
 import { OLLAMA_MODELS_METHOD } from './ollama-model-listing'
@@ -68,6 +76,7 @@ export async function runOllamaAcpAgent(
   const agent = new OllamaAcpAgent(
     env.OLLAMA_HOST,
     ollamaConversationStore(home),
+    ollamaContextStore(home),
     (sessionId, update) => peer.notify('session/update', { sessionId, update })
   )
   const closed = Promise.withResolvers<void>()
@@ -88,6 +97,7 @@ class OllamaAcpAgent {
   constructor(
     private readonly address: string | undefined,
     private readonly store: OllamaConversationStore,
+    private readonly contexts: OllamaContextStore,
     private readonly update: (sessionId: string, update: SessionUpdate) => Promise<void>
   ) {}
 
@@ -171,6 +181,10 @@ class OllamaAcpAgent {
     const thinking = last?.thinking ?? null
     const session: OllamaSession = { id, messages, model, choices, thinking, prompt: null }
     this.sessions.set(id, session)
+    await this.update(id, {
+      sessionUpdate: 'available_commands_update',
+      availableCommands: [OLLAMA_CONTEXT_COMMAND]
+    })
     return { configOptions: sessionOptions(session) }
   }
 
@@ -198,13 +212,50 @@ class OllamaAcpAgent {
     const controller = new AbortController()
     session.prompt = controller
     try {
-      return await this.answer(
-        session,
-        promptMessage(request.prompt),
-        AbortSignal.any([signal, controller.signal])
-      )
+      const asked = promptMessage(request.prompt)
+      const stop = AbortSignal.any([signal, controller.signal])
+      const argument = asked.images ? null : contextCommandArgument(asked.content)
+      return argument === null
+        ? await this.answer(session, asked, stop)
+        : await this.changeContext(session, argument, stop)
     } finally {
       session.prompt = null
+    }
+  }
+
+  /** `/context` is for this server: neither it nor its answer becomes part of what the model reads. */
+  private async changeContext(
+    session: OllamaSession,
+    argument: string,
+    signal: AbortSignal
+  ): Promise<PromptResponse> {
+    try {
+      const model = session.model ?? (await this.pickFirstModel(session, signal))
+      const { endpoint } = this
+      const described = await describeOllamaModel(endpoint, model, signal).catch((error) => {
+        // Only a new size needs the model's limit; the rest works with Ollama stopped.
+        if (setsContextSize(argument)) {
+          throw error
+        }
+        return null
+      })
+      const { reply, picked } = answerContextCommand(argument, {
+        model,
+        modelMax: described?.maxContext ?? null,
+        loaded: await this.loadedContext(model, signal),
+        picked: await this.contexts.read(endpoint, model)
+      })
+      signal.throwIfAborted()
+      if (picked !== undefined) {
+        await this.contexts.write(endpoint, model, picked)
+      }
+      await this.update(session.id, textChunk('agent_message_chunk', reply))
+      return { stopReason: 'end_turn' }
+    } catch (error) {
+      if (signal.aborted) {
+        return { stopReason: 'cancelled' }
+      }
+      throw error
     }
   }
 
@@ -260,9 +311,18 @@ class OllamaAcpAgent {
         ...(images && seesImages ? { images } : {})
       }))
       const think = ollamaThink(described, thinking)
+      const context = ollamaContextLength(
+        await this.contexts.read(this.endpoint, model),
+        described.maxContext
+      )
       await streamOllamaChat(
         this.endpoint,
-        { model, messages, ...(think === undefined ? {} : { think }) },
+        {
+          model,
+          messages,
+          ...(think === undefined ? {} : { think }),
+          ...(context === undefined ? {} : { options: { num_ctx: context } })
+        },
         async ({ message, prompt_eval_count, eval_count }) => {
           if (message?.thinking) {
             await this.update(session.id, textChunk('agent_thought_chunk', message.thinking))
@@ -312,13 +372,18 @@ class OllamaAcpAgent {
 
   /** Only a loaded model's real window is known; without it no share of it can be shown. */
   private async reportUsage(sessionId: string, model: string, used: number): Promise<void> {
-    const running = await requestOllamaJson(this.endpoint, '/api/ps', runningSchema, {
-      timeoutMs: RUNNING_TIMEOUT_MS
-    }).catch(() => null)
-    const size = running?.models.find(({ name }) => name === model)?.context_length
+    const size = await this.loadedContext(model)
     if (size) {
       await this.update(sessionId, { sessionUpdate: 'usage_update', used, size })
     }
+  }
+
+  private async loadedContext(model: string, signal?: AbortSignal): Promise<number | null> {
+    const running = await requestOllamaJson(this.endpoint, '/api/ps', runningSchema, {
+      timeoutMs: RUNNING_TIMEOUT_MS,
+      signal
+    }).catch(() => null)
+    return running?.models.find(({ name }) => name === model)?.context_length ?? null
   }
 }
 
