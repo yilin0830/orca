@@ -116,16 +116,17 @@ export class RuntimeRepositoryCloneController {
     if (!trimmedDestination) {
       throw new Error('Clone destination is required')
     }
-    const [{ cloneUrlFromForgePage, deriveValidatedClonePath }, { runWithResolvedClonePathLock }] =
+    const [{ deriveValidatedClonePath }, { pastedCloneSource }, { runWithResolvedClonePathLock }] =
       await Promise.all([
         import('../../git/repositories/cloning/repo-clone-path'),
+        import('../../git/repositories/cloning/pasted-clone-source'),
         import('../../git/repositories/cloning/clone-path-lock')
       ])
-    const trimmedUrl = cloneUrlFromForgePage(url.trim())
+    const source = pastedCloneSource({ url, folderName })
+    const trimmedUrl = source.url
     const requestedClonePath = deriveValidatedClonePath({
-      url: trimmedUrl,
-      destination: trimmedDestination,
-      folderName
+      ...source,
+      destination: trimmedDestination
     })
     await refuseWslHostWindowsDrivePath(trimmedDestination)
     const { clonePath, saved } = await admitClonePath(store, requestedClonePath, trimmedUrl)

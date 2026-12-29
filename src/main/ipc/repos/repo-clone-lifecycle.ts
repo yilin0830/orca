@@ -25,11 +25,11 @@ import {
 import {
   type ClaimedCloneTarget,
   cleanupClaimedCloneTarget,
-  cloneUrlFromForgePage,
   deriveValidatedClonePath,
   getClonePathComparisonKey,
   getSavedProjectPathKeys
 } from '../../git/repositories/cloning/repo-clone-path'
+import { pastedCloneSource } from '../../git/repositories/cloning/pasted-clone-source'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
@@ -92,7 +92,7 @@ export function registerRepoCloneHandlers(
   )
 
   ipc.handle('repos:clone', async (event, requested: RepoCloneArgs): Promise<Repo> => {
-    const args = { ...requested, url: cloneUrlFromForgePage(requested.url) }
+    const args = pastedCloneSource(requested)
     const { clonePath, saved } = await admitClonePath(
       store,
       deriveValidatedClonePath(args),

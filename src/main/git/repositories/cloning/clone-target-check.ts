@@ -5,11 +5,11 @@ import type { CloneTargetArgs, CloneTargetCheck } from '#shared/git/clone/clone-
 import { isFolderRepo } from '#shared/repository/repo-kind'
 import type { Repo } from '#shared/repository/repo-types'
 import {
-  cloneUrlFromForgePage,
   deriveCloneOwnerFromUrl,
   deriveValidatedClonePath,
   getSavedProjectPathKeys
 } from './repo-clone-path'
+import { pastedCloneSource } from './pasted-clone-source'
 import { reuseSavedCloneTarget } from './saved-clone-target'
 
 /** Finds the project saved at any of these path keys on the clone's host. */
@@ -74,7 +74,7 @@ export async function checkCloneTarget(
   findSaved: FindSavedCloneProject,
   hostId: ExecutionHostId
 ): Promise<CloneTargetCheck> {
-  const args = { ...requested, url: cloneUrlFromForgePage(requested.url) }
+  const args = pastedCloneSource(requested)
   const clonePath = deriveValidatedClonePath(args)
   const folderName = basename(clonePath)
   const reason = await findCloneTargetConflict(clonePath, args.url, findSaved, hostId)
