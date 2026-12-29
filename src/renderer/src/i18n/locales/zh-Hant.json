@@ -25787,6 +25787,13 @@
       },
       "groupMember": {
         "sendInRoom": "請在群組聊天中傳送訊息。"
+      },
+      "exportMarkdown": {
+        "label": "匯出成 Markdown…",
+        "empty": "這個聊天沒有可匯出的訊息。",
+        "failed": "無法匯出這個聊天。",
+        "image": "[圖片]",
+        "shortened": "[訊息已縮短]"
       }
     },
     "tab": {

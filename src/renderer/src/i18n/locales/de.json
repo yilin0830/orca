@@ -25786,6 +25786,13 @@
       "movedProjectChat": {
         "text": "Dieses Projekt wurde auf den {{distro}}-Host verschoben, daher starten neue Chats dort.",
         "open": "Neuer Chat dort"
+      },
+      "exportMarkdown": {
+        "label": "Als Markdown exportieren…",
+        "empty": "Dieser Chat enthält keine Nachrichten zum Exportieren.",
+        "failed": "Dieser Chat konnte nicht exportiert werden.",
+        "image": "[Bild]",
+        "shortened": "[Nachricht gekürzt]"
       }
     },
     "tab": {

@@ -24618,6 +24618,13 @@
           "budgetLimited": "예산에 도달함",
           "complete": "달성됨"
         }
+      },
+      "exportMarkdown": {
+        "label": "Markdown으로 내보내기…",
+        "empty": "이 채팅에는 내보낼 메시지가 없습니다.",
+        "failed": "이 채팅을 내보내지 못했습니다.",
+        "image": "[이미지]",
+        "shortened": "[메시지 일부 생략됨]"
       }
     },
     "tab": {

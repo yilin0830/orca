@@ -25786,6 +25786,13 @@
       "movedProjectChat": {
         "text": "Bu proje {{distro}} ana makinesine taşındı, bu nedenle yeni sohbetler orada başlar.",
         "open": "Orada yeni sohbet"
+      },
+      "exportMarkdown": {
+        "label": "Markdown olarak dışa aktar…",
+        "empty": "Bu sohbette dışa aktarılacak mesaj yok.",
+        "failed": "Bu sohbet dışa aktarılamadı.",
+        "image": "[görsel]",
+        "shortened": "[mesaj kısaltıldı]"
       }
     },
     "tab": {

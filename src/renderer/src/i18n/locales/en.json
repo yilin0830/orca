@@ -25802,6 +25802,13 @@
       "movedProjectChat": {
         "text": "This project moved to the {{distro}} host, so new chats start there.",
         "open": "New chat there"
+      },
+      "exportMarkdown": {
+        "label": "Export as Markdown…",
+        "empty": "This chat has no messages to export.",
+        "failed": "Couldn't export this chat.",
+        "image": "[image]",
+        "shortened": "[message shortened]"
       }
     },
     "tab": {

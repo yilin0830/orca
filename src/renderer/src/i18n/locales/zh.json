@@ -24500,6 +24500,13 @@
       "movedProjectChat": {
         "text": "此项目已移到 {{distro}} 主机，因此新聊天会在那里开始",
         "open": "在那里新建聊天"
+      },
+      "exportMarkdown": {
+        "label": "导出为 Markdown…",
+        "empty": "此聊天没有可导出的消息。",
+        "failed": "无法导出此聊天。",
+        "image": "[图片]",
+        "shortened": "[消息已缩短]"
       }
     },
     "tab": {

@@ -25560,6 +25560,13 @@
       "movedProjectChat": {
         "text": "Ce projet a été déplacé vers l’hôte {{distro}}, les nouveaux chats y démarrent donc.",
         "open": "Nouveau chat là-bas"
+      },
+      "exportMarkdown": {
+        "label": "Exporter en Markdown…",
+        "empty": "Ce chat ne contient aucun message à exporter.",
+        "failed": "Impossible d’exporter ce chat.",
+        "image": "[image]",
+        "shortened": "[message raccourci]"
       }
     },
     "tab": {
